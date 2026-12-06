@@ -71,7 +71,7 @@ jobs:
         run: |
           ./scripts/feeds update -a
           python3 build-support/prepare-feeds.py apply
-          ./scripts/feeds install -a
+          python3 build-support/prepare-feeds.py install
           python3 build-support/prepare-feeds.py check
 
       - name: Generate configuration file

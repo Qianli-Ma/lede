@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import shlex
 import shutil
 import signal
@@ -44,17 +43,7 @@ class Builder:
         recipe = (self.top / 'package/Makefile').read_text()
         assert 'rm -rf $(TARGET_DIR) $(TARGET_DIR_ORIG)' in recipe, 'Rootfs recreation must be verified'
         assert '$(call prepare_rootfs,$(TARGET_DIR),$(TOPDIR)/files)' in recipe
-        for line in (self.top / 'feeds.conf.default').read_text().splitlines():
-            words = shlex.split(line, comments=True)
-            if not words or words[0] != 'src-git':
-                continue
-            name, url = words[1:3]
-            commit = url.rpartition('^')[2]
-            assert re.fullmatch(r'[0-9a-f]{40}', commit), f'{name}: feed must be pinned to a full commit'
-            repo = self.top / 'feeds' / name
-            current = subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
-            assert current == commit, f'{name}: checkout differs from pinned commit'
-            assert not subprocess.check_output(['git', '-C', str(repo), 'diff', '--name-only', '--diff-filter=U']), f'{name}: unresolved local changes'
+        subprocess.run(['python3', 'build-support/prepare-feeds.py', 'check'], cwd=self.top, check=True)
         for site, profile, address in self.profiles:
             overlay = self.top / 'site-profiles' / profile / 'files'
             assert lan_ip(overlay / 'etc/config/network') == address, f'{site}: wrong LAN address'

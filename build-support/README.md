@@ -18,7 +18,7 @@ git clone --branch codex/agc-dashboard-rebuild-20261206 https://github.com/Qianl
 cd lede
 ./scripts/feeds update -a
 python3 build-support/prepare-feeds.py apply
-./scripts/feeds install -a
+python3 build-support/prepare-feeds.py install
 python3 build-support/prepare-feeds.py check
 cp build-support/agc-x86_64.config .config
 make defconfig
@@ -149,3 +149,10 @@ and dashboard/core files. It retains its existing schedule and supports manual
 workflow dispatch. It uses Python 3.11 and the builder's host setuptools 78.1.1.
 It builds a generic image without private site inputs. Publication does not
 trigger a workflow run; VM build results are reported separately from Actions.
+
+Both the packages and helloworld feeds provide Mihomo. The install action
+installs the normal feed set, then explicitly selects patched helloworld for
+Mihomo. It removes only a stale Mihomo link through the native feeds uninstall
+command before reinstalling, preserving the normal source choices of its dependencies. The check action rejects any
+other Mihomo owner, even when every patch file hash is correct. Copy the public
+configuration and run make defconfig after installation as shown above.

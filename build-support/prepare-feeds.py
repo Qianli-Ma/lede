@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply or verify the source-locked feed inputs of the AGC dashboard build."""
+"""Prepare locked feed inputs and verify the installed Mihomo package owner."""
 import argparse
 import hashlib
 import json
@@ -10,7 +10,7 @@ import subprocess
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['apply', 'check'])
+    parser.add_argument('action', choices=['apply', 'install', 'check'])
     args = parser.parse_args()
     top = Path(__file__).resolve().parents[1]
     lock = json.loads((top / 'build-support/feeds.lock.json').read_text())
@@ -27,6 +27,8 @@ def main():
         repo = top / 'feeds' / name
         if git(repo, 'rev-parse', 'HEAD').strip() != item['commit']:
             raise RuntimeError(name + ': checkout differs from the public commit lock')
+        if git(repo, 'diff', '--name-only', '--diff-filter=U'):
+            raise RuntimeError(name + ': unresolved feed conflicts')
         if args.action == 'apply':
             if git(repo, 'status', '--porcelain', '--untracked-files=all'):
                 raise RuntimeError(name + ': feed is not pristine; use check for prepared feeds')
@@ -52,6 +54,17 @@ def main():
                 target.chmod(record['mode'])
         prepare_python(top)
 
+    verify_sources(top, lock)
+    if args.action == 'install':
+        install_packages(top)
+    if args.action in ('install', 'check'):
+        verify_mihomo_owner(top)
+        print('Locked feeds verified; Mihomo is installed from patched helloworld.')
+    else:
+        print('Locked feeds prepared; run install before checking the package owner.')
+
+
+def verify_sources(top, lock):
     for name, item in lock['feeds'].items():
         repo = top / 'feeds' / name
         expected = dict(item['modified_files'])
@@ -68,7 +81,25 @@ def main():
                 raise RuntimeError(name + ': overlay mode differs from lock: ' + rel)
     if not (top / 'build-support/python-compat/distutils/command/build.py').is_file():
         raise RuntimeError('Missing host setuptools compatibility link; run apply first')
-    print('All six public feed pins, patches and 35 compatibility files match the lock.')
+
+
+def install_packages(top):
+    subprocess.run(['./scripts/feeds', 'install', '-a'], cwd=top, check=True)
+    expected = top / 'package/feeds/helloworld/mihomo'
+    links = list((top / 'package/feeds').glob('*/mihomo'))
+    # The packages feed also contains Mihomo and wins a bare install -a.
+    # Remove only its stale package link before selecting the patched recipe.
+    if links and links != [expected]:
+        subprocess.run(['./scripts/feeds', 'uninstall', 'mihomo'], cwd=top, check=True)
+    subprocess.run(['./scripts/feeds', 'install', '-p', 'helloworld', 'mihomo'], cwd=top, check=True)
+
+
+def verify_mihomo_owner(top):
+    expected = top / 'package/feeds/helloworld/mihomo'
+    links = list((top / 'package/feeds').glob('*/mihomo'))
+    if links != [expected] or expected.resolve() != top / 'feeds/helloworld/mihomo':
+        raise RuntimeError('Mihomo must use patched helloworld; run prepare-feeds.py install. '
+                           'Installed links: ' + repr([str(path.relative_to(top)) for path in links]))
 
 
 def git(repo, *args):
