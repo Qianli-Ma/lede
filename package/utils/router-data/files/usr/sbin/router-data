@@ -1,0 +1,219 @@
+#!/usr/bin/python3
+"""Provision only partition 3 of the boot SSD; root remains a fixed 16 GiB."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+LABEL = "router-data-v1"
+LINUX = "0fc63daf-8483-4772-8e79-3d69d8477de4"
+EFI = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+BASIC = "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7"
+BIOS = "21686148-6449-6e6f-744e-656564454649"
+MIB = 2048  # sectors; 512-byte logical sectors are required
+
+
+def run(*args, codes=(0,)):
+    p = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if p.returncode not in codes:
+        raise RuntimeError("command failed: " + args[0] + ": " + p.stderr.strip())
+    return p.stdout.strip()
+
+
+def table(disk):
+    return json.loads(run("sfdisk", "--json", disk))["partitiontable"]
+
+
+def data_parts(t):
+    """ptgen reserves slot 128 for GRUB's embedded BIOS boot area."""
+    suffix = "p" if t["device"][-1].isdigit() else ""
+    reserved = t["device"] + suffix + "128"
+    parts = []
+    for p in t["partitions"]:
+        if p["node"] == reserved:
+            if (p["type"].lower() != BIOS or p["start"] != 34
+                    or p["size"] != t["partitions"][0]["start"] - 34):
+                raise RuntimeError("unexpected reserved BIOS partition")
+        else:
+            parts.append(p)
+    return parts
+
+
+def validate(t, require_space=True):
+    if t.get("label") != "gpt" or t.get("sectorsize") != 512:
+        raise RuntimeError("only 512-byte-sector GPT disks are supported")
+    parts = data_parts(t)
+    if len(parts) not in (2, 3):
+        raise RuntimeError("unexpected partition count")
+    disk = t["device"]
+    for i, p in enumerate(parts, 1):
+        expected = disk + ("p" if disk[-1].isdigit() else "") + str(i)
+        if p["node"] != expected or p["start"] % 512:
+            raise RuntimeError("unexpected partition numbering/alignment")
+    boot, root = parts[:2]
+    if boot["size"] != 1024 * MIB or root["size"] != 16384 * MIB:
+        raise RuntimeError("expected 1 GiB boot and 16 GiB root; no automatic migration")
+    if boot["type"].lower() not in (EFI, LINUX) or root["type"].lower() not in (LINUX, BASIC):
+        raise RuntimeError("unexpected boot/root partition types")
+    if root["start"] < boot["start"] + boot["size"]:
+        raise RuntimeError("overlapping boot/root partitions")
+    start = ((root["start"] + root["size"] + MIB - 1) // MIB) * MIB
+    end = ((t["lastlba"] + 1) // MIB) * MIB - 1
+    if require_space and end - start + 1 < 1024 * MIB:
+        raise RuntimeError("less than 1 GiB available for data")
+    if len(parts) == 3:
+        p = parts[2]
+        if (p.get("name") != LABEL or p["type"].lower() != LINUX
+                or p["start"] != start or p.get("attrs")
+                or p["start"] + p["size"] - 1 > t["lastlba"]):
+            raise RuntimeError("unrecognized data partition; refusing to change it")
+    return start, end
+
+
+def change_partition(disk, start, end, existing=None):
+    args = ["sgdisk"]
+    if existing:
+        args += ["--delete=3"]
+    args += ["--new=3:%d:%d" % (start, end), "--typecode=3:8300",
+             "--change-name=3:" + LABEL]
+    if existing:
+        args += ["--partition-guid=3:" + existing["uuid"]]
+    run(*(args + [disk]))
+
+
+def boot_disk():
+    # Resolve the mounted root through sysfs, never guess /dev/sda or an NVMe index.
+    dev = os.stat("/").st_dev
+    root = Path("/sys/dev/block/%d:%d" % (os.major(dev), os.minor(dev))).resolve()
+    if not (root / "partition").exists() or (root / "partition").read_text().strip() != "2":
+        raise RuntimeError("root is not a directly mounted partition 2")
+    if not any(line.split()[1:3] == ["/", "ext4"] for line in Path("/proc/mounts").read_text().splitlines()):
+        raise RuntimeError("root must be a directly mounted ext4 filesystem")
+    disk = root.parent
+    if (disk / "queue/logical_block_size").read_text().strip() != "512":
+        raise RuntimeError("unsupported logical sector size")
+    if (disk / "removable").read_text().strip() != "0":
+        raise RuntimeError("removable boot media is not supported")
+    return "/dev/" + disk.name, "/dev/" + root.name
+
+
+def fsinfo(node):
+    p = subprocess.run(["blkid", "-p", "-o", "export", node], text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if p.returncode not in (0, 2):
+        raise RuntimeError("ambiguous or unreadable filesystem signatures")
+    return dict(line.split("=", 1) for line in p.stdout.splitlines() if "=" in line)
+
+
+def mounted(node):
+    result = []
+    dev = os.stat(node).st_rdev
+    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+        fields = line.split()
+        if fields[2] == "%d:%d" % (os.major(dev), os.minor(dev)):
+            result.append(fields[4])
+    return result
+
+
+def main():
+    apply = sys.argv[1:] == ["--apply"]
+    if sys.argv[1:] not in ([], ["--apply"]):
+        raise RuntimeError("usage: router-data [--apply]; default is read-only")
+    disk, root = boot_disk()
+    before = table(disk)
+    start, _ = validate(before, require_space=False)
+    physical_sectors = int((Path("/sys/class/block") / Path(disk).name / "size").read_text())
+    if physical_sectors < start + 1024 * MIB + 2048:
+        raise RuntimeError("boot SSD is too small for the data partition")
+    data = disk + ("p" if disk[-1].isdigit() else "") + "3"
+    parts = data_parts(before)
+    existing = parts[2] if len(parts) == 3 else None
+    if fsinfo(parts[0]["node"]).get("TYPE") != "vfat":
+        raise RuntimeError("boot partition is not FAT")
+    if existing:
+        info = fsinfo(data)
+        if info.get("TYPE") != "ext4" or info.get("LABEL") != LABEL:
+            raise RuntimeError("existing partition 3 is not our ext4 data filesystem")
+        if any(p != "/srv/data" for p in mounted(data)):
+            raise RuntimeError("data filesystem is mounted at an unexpected path")
+    target = Path("/srv/data")
+    if target.is_symlink():
+        raise RuntimeError("/srv/data must not be a symlink")
+    if (not existing or not mounted(data)) and target.exists():
+        if os.path.ismount(target) or any(target.iterdir()):
+            raise RuntimeError("/srv/data is occupied; manual data migration required")
+    print("Verified boot SSD:", disk, "root:", root, "data:", data, flush=True)
+    if not apply:
+        print("Read-only check passed; --apply relocates GPT, provisions/grows data and mounts it")
+        return
+    # Save the original table on root before any partition-table write.
+    backups = Path("/etc/router-data/tables")
+    backups.mkdir(parents=True, exist_ok=True)
+    os.chmod(backups.parent, 0o700)
+    backup = backups / (str(time.time_ns()) + ".gpt")
+    run("sgdisk", "--backup=" + str(backup), disk)
+    os.chmod(backup, 0o600)
+    # A freshly flashed image's backup GPT is at the old image boundary.
+    run("sgdisk", "--move-second-header", disk)
+    current = table(disk)
+    start, end = validate(current)
+    if current["partitions"] != before["partitions"]:
+        raise RuntimeError("partition entries changed unexpectedly during GPT relocation")
+    changed = not existing or existing["start"] + existing["size"] - 1 < end
+    if changed:
+        change_partition(disk, start, end, existing)
+        new = table(disk)
+        validate(new)
+        if data_parts(new)[:2] != parts[:2]:
+            raise RuntimeError("boot/root entries changed unexpectedly")
+        # Updating only p3 avoids re-reading mounted root/boot partitions.
+        run("partx", "--update" if existing else "--add", "--nr", "3", disk)
+        for _ in range(20):
+            if os.path.exists(data):
+                break
+            time.sleep(0.25)
+        expected = end - start + 1
+        sysnode = Path("/sys/class/block") / Path(data).name / "size"
+        if not sysnode.exists() or int(sysnode.read_text()) != expected:
+            raise RuntimeError("kernel has not accepted partition 3; reboot and retry")
+    if not existing:
+        if fsinfo(data).get("TYPE"):
+            raise RuntimeError("a signature exists in newly allocated space; refusing to format")
+        # Never force mkfs; interruption before this leaves a partition requiring manual review.
+        run("mkfs.ext4", "-L", LABEL, "-m", "0", data)
+    else:
+        if not mounted(data):
+            run("e2fsck", "-p", data, codes=(0, 1))
+        run("resize2fs", data)
+    info = fsinfo(data)
+    if info.get("TYPE") != "ext4" or info.get("LABEL") != LABEL or not info.get("UUID"):
+        raise RuntimeError("data filesystem validation failed")
+    # Do not cover existing root-resident application data with a new mount.
+    target = Path("/srv/data")
+    target.mkdir(parents=True, exist_ok=True)
+    if not mounted(data):
+        if target.is_symlink() or any(target.iterdir()) or os.path.ismount(target):
+            raise RuntimeError("/srv/data is occupied; manual data migration required")
+        os.chmod(target, 0o700)
+        run("mount", "-t", "ext4", "-o", "noatime", data, str(target))
+    if mounted(data) != ["/srv/data"]:
+        raise RuntimeError("data mount verification failed")
+    for key, value in (("", "mount"), ("target", "/srv/data"), ("uuid", info["UUID"]),
+                       ("fstype", "ext4"), ("options", "noatime"), ("enabled", "1")):
+        run("uci", "set", "fstab.router_data" + ("." + key if key else "") + "=" + value)
+    run("uci", "commit", "fstab")
+    # Keep one initial and the newest two table checkpoints, rather than one per boot forever.
+    saved = sorted(backups.glob("*.gpt"), key=lambda p: p.stat().st_mtime_ns)
+    for old in saved[1:-2]:
+        old.unlink()
+    print("/srv/data ready, UUID=" + info["UUID"], flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print("router-data: STOP: " + str(exc), file=sys.stderr)
+        sys.exit(1)

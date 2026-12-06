@@ -1,0 +1,48 @@
+--- a/hub/route/server.go
++++ b/hub/route/server.go
+@@ -4,6 +4,7 @@
+ 	"bytes"
+ 	"context"
+ 	"crypto/subtle"
++	"encoding/base64"
+ 	"encoding/json"
+ 	"net"
+ 	"os"
+@@ -336,6 +337,25 @@
+ func authentication(secret string) func(http.Handler) http.Handler {
+ 	return func(next http.Handler) http.Handler {
+ 		fn := func(w http.ResponseWriter, r *http.Request) {
++			// Browser dashboards can carry the token in a header instead of a logged URL.
++			if r.Header.Get("Upgrade") == "websocket" {
++				for _, protocol := range strings.Split(r.Header.Get("Sec-WebSocket-Protocol"), ",") {
++					encoded, found := strings.CutPrefix(strings.TrimSpace(protocol), "mihomo.auth.")
++					if !found {
++						continue
++					}
++					token, err := base64.RawURLEncoding.DecodeString(encoded)
++					if err != nil || !safeEqual(string(token), secret) {
++						render.Status(r, http.StatusUnauthorized)
++						render.JSON(w, r, ErrUnauthorized)
++						return
++					}
++					w.Header().Set("Sec-WebSocket-Protocol", strings.TrimSpace(protocol))
++					next.ServeHTTP(w, r)
++					return
++				}
++			}
++
+ 			// Browser websocket not support custom header
+ 			if r.Header.Get("Upgrade") == "websocket" && r.URL.Query().Get("token") != "" {
+ 				token := r.URL.Query().Get("token")
+--- a/hub/route/common.go
++++ b/hub/route/common.go
+@@ -121,6 +121,9 @@
+ 	header.Set("Upgrade", "websocket")
+ 	header.Set("Connection", "Upgrade")
+ 	header.Set("Sec-WebSocket-Accept", N.GetWebSocketSecAccept(nonce))
++	if protocol := w.Header().Get("Sec-WebSocket-Protocol"); protocol != "" {
++		header.Set("Sec-WebSocket-Protocol", protocol)
++	}
+ 	header.Write(rw.Writer)
+ 	rw.Writer.WriteString("\r\n")
+ 	err = rw.Writer.Flush()

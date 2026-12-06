@@ -41,12 +41,30 @@ ROOTFSOFFSET="$(($3 / 512))"
 ROOTFSSIZE="$(($4 / 512))"
 ROOTFSOFFSET_ALT="$((ROOTFSOFFSET * (LOGICAL_SECTOR_SIZE / 512)))"
 
-[ -n "$PADDING" ] && dd if=/dev/zero of="$OUTPUT" bs=512 seek="$ROOTFSOFFSET" conv=notrunc count="$ROOTFSSIZE"
-dd if="$ROOTFSIMAGE" of="$OUTPUT" bs=512 seek="$ROOTFSOFFSET" conv=notrunc
+copy_rootfs() {
+    COPY_ROOT_OFFSET="$1"
+    COPY_ROOT_BLOCK_SECTORS=1
+    if [ "$((COPY_ROOT_OFFSET % 128))" -eq 0 ] && [ "$((ROOTFSSIZE % 128))" -eq 0 ]; then
+        COPY_ROOT_BLOCK_SECTORS=128
+    fi
+    # ptgen has just created a fresh image; its root region contains no data.
+    # Keep zero-filled space sparse for the non-overlapping 512-byte layout.
+    if [ "$LOGICAL_SECTOR_SIZE" -eq 512 ]; then
+        if [ -n "$PADDING" ]; then
+            COPY_ROOT_END="$(((COPY_ROOT_OFFSET + ROOTFSSIZE) * 512))"
+            COPY_OUTPUT_SIZE="$(stat -c%s "$OUTPUT")"
+            [ "$COPY_OUTPUT_SIZE" -ge "$COPY_ROOT_END" ] || truncate -s "$COPY_ROOT_END" "$OUTPUT"
+        fi
+        dd if="$ROOTFSIMAGE" of="$OUTPUT" bs="$((512 * COPY_ROOT_BLOCK_SECTORS))" seek="$((COPY_ROOT_OFFSET / COPY_ROOT_BLOCK_SECTORS))" conv=notrunc,sparse
+    else
+        [ -n "$PADDING" ] && dd if=/dev/zero of="$OUTPUT" bs="$((512 * COPY_ROOT_BLOCK_SECTORS))" seek="$((COPY_ROOT_OFFSET / COPY_ROOT_BLOCK_SECTORS))" conv=notrunc count="$((ROOTFSSIZE / COPY_ROOT_BLOCK_SECTORS))"
+        dd if="$ROOTFSIMAGE" of="$OUTPUT" bs="$((512 * COPY_ROOT_BLOCK_SECTORS))" seek="$((COPY_ROOT_OFFSET / COPY_ROOT_BLOCK_SECTORS))" conv=notrunc
+    fi
+}
+copy_rootfs "$ROOTFSOFFSET"
 
 if [ "$ROOTFSOFFSET_ALT" -ne "$ROOTFSOFFSET" ]; then
-    [ -n "$PADDING" ] && dd if=/dev/zero of="$OUTPUT" bs=512 seek="$ROOTFSOFFSET_ALT" conv=notrunc count="$ROOTFSSIZE"
-    dd if="$ROOTFSIMAGE" of="$OUTPUT" bs=512 seek="$ROOTFSOFFSET_ALT" conv=notrunc
+    copy_rootfs "$ROOTFSOFFSET_ALT"
 fi
 
 if [ -n "$KERNEL_IMAGE" ]; then

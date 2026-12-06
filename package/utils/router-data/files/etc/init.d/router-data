@@ -1,0 +1,12 @@
+#!/bin/sh /etc/rc.common
+# S10boot runs first. Mount data before S11fstab can auto-mount it elsewhere.
+START=10
+STOP=89
+
+start() {
+    /usr/bin/flock -n /var/lock/router-data.lock /usr/sbin/router-data --apply \
+        > /tmp/router-data.log 2>&1
+    local result=$?
+    logger -t router-data "$(cat /tmp/router-data.log)"
+    return "$result"
+}

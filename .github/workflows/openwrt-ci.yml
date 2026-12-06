@@ -8,6 +8,7 @@
 name: OpenWrt-CI
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: 0 20 * * *
 
@@ -41,6 +42,8 @@ jobs:
 
       - name: Checkout OpenWrt
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@main
@@ -56,21 +59,35 @@ jobs:
           large-packages: true
           swap-storage: true
 
+      - name: Set up verification Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install locked host setuptools
+        run: python3 -m pip install setuptools==78.1.1
+
       - name: Update feeds
         run: |
-          sed -i 's/#src-git helloworld/src-git helloworld/g' ./feeds.conf.default
+          cp build-support/feeds.conf.lock feeds.conf
           ./scripts/feeds update -a
-          ./scripts/feeds install -a
+          python3 build-support/prepare-feeds.py apply
+          python3 build-support/prepare-feeds.py install
+          python3 build-support/prepare-feeds.py check
 
       - name: Generate configuration file
-        run: make defconfig
+        run: |
+          cp build-support/agc-x86_64.config .config
+          make defconfig
 
       - name: Download packages
-        run: make download -j16
+        run: |
+          python3 build-support/fetch-apk-source.py --top .
+          make download -j16
 
       - name: Compile firmware
         run: |
-          make -j$(nproc) || make -j1 V=s
+          make -j$(nproc) V=s
           echo "======================="
           echo "Space usage:"
           echo "======================="
@@ -79,6 +96,18 @@ jobs:
           du -h --max-depth=1 ./ --exclude=build_dir --exclude=bin
           du -h --max-depth=1 ./build_dir
           du -h --max-depth=1 ./bin
+
+      - name: Verify image contents
+        run: |
+          python3 package/utils/luci-app-dashboard-hub/tests/verify-image.py bin/targets/x86/64/*ext4-combined-efi.img.gz image-validation
+
+      - name: Upload image verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenWrt_image_verification
+          path: |
+            image-validation/rootfs-validation.json
+            image-validation/e2fsck.log
 
       - name: Prepare artifact
         run: |

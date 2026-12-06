@@ -644,6 +644,23 @@ mac80211_check_ap() {
 	has_ap=1
 }
 
+# rtl8852cu owns its primary netdev; deleting it can deadlock cfg80211.
+mac80211_is_rtl8852cu_primary() {
+	[ "$1" = "wlan0" ] || return 1
+	case "$(readlink -f "/sys/class/net/$1/device/driver")" in
+		*/rtl8852cu) return 0 ;;
+	esac
+	return 1
+}
+
+mac80211_iw_interface_del() {
+	if mac80211_is_rtl8852cu_primary "$1"; then
+		ip link set dev "$1" down
+		return $?
+	fi
+	iw dev "$1" del
+}
+
 mac80211_iw_interface_add() {
 	local phy="$1"
 	local ifname="$2"
@@ -653,6 +670,12 @@ mac80211_iw_interface_add() {
 	local rc
 	local oldifname
 	local radioflag=
+
+	if mac80211_is_rtl8852cu_primary "$ifname"; then
+		ip link set dev "$ifname" down || return 1
+		iw dev "$ifname" set type "$type"
+		return $?
+	fi
 
 	[ -n "$radio" ] && radioflag="radios $radio"
 
@@ -690,7 +713,7 @@ mac80211_iw_interface_add() {
 	}
 
 	[ "$rc" = 233 ] && {
-		iw dev "$ifname" del >/dev/null 2>&1
+		mac80211_iw_interface_del "$ifname" >/dev/null 2>&1
 		[ "$?" = 0 ] && {
 			sleep 1
 
@@ -821,12 +844,12 @@ mac80211_setup_supplicant() {
 	[ "$enable" = 0 ] && {
 		ubus call wpa_supplicant.${phy} config_remove "{\"iface\":\"$ifname\"}"
 		ip link set dev "$ifname" down
-		iw dev "$ifname" del
+		mac80211_iw_interface_del "$ifname"
 		return 0
 	}
 
 	wpa_supplicant_prepare_interface "$ifname" nl80211 || {
-		iw dev "$ifname" del
+		mac80211_iw_interface_del "$ifname"
 		return 1
 	}
 	if [ "$mode" = "sta" ]; then
@@ -858,7 +881,7 @@ mac80211_setup_supplicant_noctl() {
 	local enable=$1
 	local spobj="$(ubus -S list | grep wpa_supplicant.${ifname})"
 	wpa_supplicant_prepare_interface "$ifname" nl80211 || {
-		iw dev "$ifname" del
+		mac80211_iw_interface_del "$ifname"
 		return 1
 	}
 
@@ -1083,7 +1106,7 @@ mac80211_vap_cleanup() {
 	for wdev in $vaps; do
 		[ "$service" != "none" ] && ubus call ${service} config_remove "{\"iface\":\"$wdev\"}"
 		ip link set dev "$wdev" down 2>/dev/null
-		iw dev "$wdev" del
+		mac80211_iw_interface_del "$wdev"
 	done
 }
 
@@ -1150,7 +1173,7 @@ drv_mac80211_setup() {
 			done
 			if [ "$found" = "0" ]; then
 				ip link set dev "$wdev" down
-				iw dev "$wdev" del
+				mac80211_iw_interface_del "$wdev"
 			fi
 		done
 	}

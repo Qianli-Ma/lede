@@ -1,0 +1,12 @@
+--- a/block.c
++++ b/block.c
+@@ -1245,7 +1245,8 @@
+ 
+ 	if (!mp)
+ 		return -1;
+-	if (!strcmp(mp, "/") && !all) {
++	if (!strcmp(mp, "/")) {
++		ULOG_WARN("refusing to unmount the live root filesystem\n");
+ 		free(mp);
+ 		return 0;
+ 	}

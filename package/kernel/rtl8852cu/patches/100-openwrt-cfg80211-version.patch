@@ -1,0 +1,59 @@
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -15,6 +15,11 @@
+ #define  _IOCTL_CFG80211_C_
+ 
+ #include <drv_types.h>
++
++/* cfg80211 can come from a different kernel version on OpenWrt. */
++#ifndef RTW_CFG80211_VERSION_CODE
++#define RTW_CFG80211_VERSION_CODE LINUX_VERSION_CODE
++#endif
+ 
+ #ifdef CONFIG_IOCTL_CFG80211
+ 
+@@ -244,7 +249,7 @@
+ 
+ 	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 19, 0))
+ 	if (started) {
+-		#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0) && (LINUX_VERSION_CODE < KERNEL_VERSION(6, 9, 0)))
++		#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0) && (RTW_CFG80211_VERSION_CODE < KERNEL_VERSION(6, 9, 0)))
+ 		cfg80211_ch_switch_started_notify(adapter->pnetdev, &chdef, link_id, 0, false, punct_bitmap);
+ 		#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+ 		cfg80211_ch_switch_started_notify(adapter->pnetdev, &chdef, link_id, 0, false);
+@@ -269,7 +274,7 @@
+ 	if (!rtw_cfg80211_allow_ch_switch_notify(adapter))
+ 		goto exit;
+ 
+-	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0) && (LINUX_VERSION_CODE < KERNEL_VERSION(6, 9, 0)))
++	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0) && (RTW_CFG80211_VERSION_CODE < KERNEL_VERSION(6, 9, 0)))
+ 	cfg80211_ch_switch_notify(adapter->pnetdev, &chdef, link_id, punct_bitmap);
+ 	#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 19, 2))
+ 	/* ToDo CONFIG_RTW_MLD */
+@@ -5377,14 +5382,14 @@
+ }
+ 
+ static int cfg80211_rtw_change_beacon(struct wiphy *wiphy, struct net_device *ndev,
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 7, 0))
++#if (RTW_CFG80211_VERSION_CODE >= KERNEL_VERSION(6, 7, 0))
+ 		struct cfg80211_ap_update *params
+ #else
+ 		struct cfg80211_beacon_data *info
+ #endif
+ )
+ {
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 7, 0))
++#if (RTW_CFG80211_VERSION_CODE >= KERNEL_VERSION(6, 7, 0))
+ 	struct cfg80211_beacon_data *info = &params->beacon;
+ #endif
+ 	int ret = 0;
+--- a/Makefile
++++ b/Makefile
+@@ -34,7 +34,6 @@
+ EXTRA_CFLAGS += -Wno-empty-body
+ EXTRA_CFLAGS += -Wno-old-style-declaration
+ EXTRA_CFLAGS += -Wno-restrict
+-EXTRA_CFLAGS += -Wno-incompatible-pointer-types
+ 
+ GCC_VER_49 := $(shell echo `$(CC) -dumpversion | cut -f1-2 -d.` \>= 4.9 | bc )
+ ifeq ($(GCC_VER_49),1)

@@ -1,0 +1,106 @@
+{
+  "verification_date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "verified_source_commit": "3f9824d06c95eb425fbccbd68d1e2633ab2c2a46",
+  "build": {
+    "result": "passed",
+    "target": "x86/64",
+    "scope": "generic public image without private site overlay",
+    "download_cache_reused": true,
+    "initial_toolchain_kernel_package_directories": "new",
+    "after_owner_regression_fix": "Mihomo cleaned and recompiled; base-files rebuilt; native full make and image generation passed",
+    "selected_package_options": 705,
+    "enabled_config_options": 1428,
+    "configuration_delta": [],
+    "revision": "r0+8275-3f9824d06"
+  },
+  "image": {
+    "name": "openwrt-x86-64-generic-ext4-combined-efi.img.gz",
+    "bytes": 329146632,
+    "sha256": "ebb124a2cd3f32546e439b2e5ca9b92ca4f4764be377ad158c677920d54129c5",
+    "format": {
+      "gzip_crc_valid": true,
+      "metadata_trailer_bytes": 532,
+      "signature_verified": true
+    },
+    "readonly_ext4_check": "passed",
+    "verified_rootfs_files": {
+      "www/luci-static/resources/view/dashboard-hub/overview.js": "d1a67cf7aee6fc61dbb968c5d0d2c0316bf86aa5fe346d5b1cf23f668eeab247",
+      "www/luci-static/resources/dashboard-hub/connection.js": "1a9eb41818061e43ddc1545b9e841e2f66c11c4bb3dab10cddb391a5cfb2f9fb",
+      "usr/share/dashboard-hub/handoff.js": "3c1f34432a7c1a0831813194f782c5a48c71ede12fe409934a41b2962aaf73fb",
+      "usr/share/dashboard-hub/metacubexd/index.html": "72500dbb8c93d8907960cd363a5922df2eec7274532dd19f1afd4dc5c477fb04",
+      "usr/share/dashboard-hub/versions/metacubexd.json": "2a8ce957bf6c7d6d3b0b22ac984de5a706057f43dbf1fe9c9f8a1589d7bd0f6a",
+      "usr/share/dashboard-hub/zashboard/index.html": "d07c507bc40fbed35142a646dd45fb5306d08536422094f0a69f0f4020d1658e",
+      "usr/share/dashboard-hub/versions/zashboard.json": "bbaa059a248d465af8fa205db95fc3eb23ac9acf3bf671d0cb4107b5b94f9125",
+      "usr/share/dashboard-hub/yacd/index.html": "7af7712e99ed3a2876548ea874d4f068e9601b29c91f36d02dbe4702c2a04b1c",
+      "usr/share/dashboard-hub/versions/yacd.json": "d03dcdba1fa4260b5068fd54fd4e2ed0b1a1b5f69d208e43a766f5fd809a0caa",
+      "usr/share/dashboard-hub/razord/index.html": "bc4b600c0ff951f82d5f176390c5ca59f70666cc46f272e6c7be46c7fa31053f",
+      "usr/share/dashboard-hub/versions/razord.json": "ffa3018ba0106dba4721dc21ff2ed15e1637312e8308d93517a2982a97dcd217",
+      "usr/libexec/mihomo": "4e5b606ecbf2e516936182796f4bc2b0df9368dd08a7619937bf6471ba5a00a9"
+    }
+  },
+  "cold_install_regression": {
+    "before_owner": "packages/net/mihomo",
+    "before_websocket_missing_wrong_correct": [
+      false,
+      false,
+      false
+    ],
+    "wrong_owner_check": "rejected with exit 1",
+    "after_owner": "helloworld/mihomo",
+    "fresh_native_install_and_defconfig": "passed with unchanged enabled options",
+    "core_package": "1.19.33-3"
+  },
+  "native_core_authentication": {
+    "http": [
+      401,
+      401,
+      200
+    ],
+    "websocket": [
+      false,
+      false,
+      true
+    ]
+  },
+  "other_checks": {
+    "controller_address_cases": 8,
+    "inactive_nikki_links": 4,
+    "dashboard_files_identical_to_20261202": 526,
+    "locked_compatibility_files": 35,
+    "public_feed_commits_reachable": 6,
+    "public_dashboard_archive_http_status": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "workflow_yaml_syntax": "passed"
+  },
+  "upstream_merge_check": {
+    "upstream_commit": "4d966b61c4dcc86db32c983a6ac1656b8be9f2f3",
+    "content_conflicts": [
+      "feeds.conf.default",
+      "package/libs/openssl/Makefile"
+    ],
+    "merge_applied": false
+  },
+  "historical_browser_evidence": {
+    "date": "2026-12-02",
+    "reference": "dashboard-acceptance.json",
+    "new_full_four_panel_browser_run": false
+  },
+  "not_tested": [
+    "GitHub Actions execution; workflow wiring and YAML syntax were checked, native build ran on the VM",
+    "A new full four-panel LuCI/QEMU browser run; historical 2026-12-02 evidence retained and all 526 packaged assets matched",
+    "Physical router installation and authentication with its existing real key",
+    "Full Nikki service startup and live domain/IPv6 or inactive-Nikki nginx browser flows"
+  ],
+  "scope": {
+    "upstream_repositories_modified": false,
+    "master_merged": false,
+    "online_routers_changed": false,
+    "firmware_uploaded_to_github": false,
+    "private_site_inputs_published": false
+  }
+}

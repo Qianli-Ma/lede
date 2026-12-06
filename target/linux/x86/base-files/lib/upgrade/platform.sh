@@ -1,5 +1,27 @@
 RAMFS_COPY_BIN='grub-bios-setup'
 
+
+# Additional partitions must survive every sysupgrade. Never fall back to a
+# whole-disk write when one exists, including when -p disables preservation.
+router_data_upgrade_guard() {
+	local mismatch="$1"
+	[ -s /tmp/partmap.bootdisk ] || {
+		v "Refusing sysupgrade: boot disk partition map is unavailable."
+		return 1
+	}
+	if [ -s /tmp/partmap.image ] && awk '$1 > 2 { found=1 } END { exit !found }' /tmp/partmap.image; then
+		v "Refusing sysupgrade: image must contain only boot and root partitions."
+		return 1
+	fi
+	if awk '$1 > 2 { found=1 } END { exit !found }' /tmp/partmap.bootdisk; then
+		if [ -n "$mismatch" ]; then
+			v "Refusing sysupgrade: extra partition exists and image layout differs."
+			return 1
+		fi
+	fi
+	return 0
+}
+
 platform_check_image() {
 	local diskdev partdev diff
 	[ "$#" -gt 1 ] && return 1
@@ -26,6 +48,7 @@ platform_check_image() {
 
 	#compare tables
 	diff="$(grep -F -x -v -f /tmp/partmap.bootdisk /tmp/partmap.image)"
+	router_data_upgrade_guard "$diff" || return 1
 
 	rm -f /tmp/image.bs /tmp/partmap.bootdisk /tmp/partmap.image
 
@@ -79,8 +102,8 @@ platform_do_upgrade() {
 
 	sync
 
+	get_partitions "/dev/$diskdev" bootdisk
 	if [ "$UPGRADE_OPT_SAVE_PARTITIONS" = "1" ]; then
-		get_partitions "/dev/$diskdev" bootdisk
 
 		v "Extract boot sector from the image"
 		get_image_dd "$1" of=/tmp/image.bs count=63 bs=512b
@@ -92,6 +115,8 @@ platform_do_upgrade() {
 	else
 		diff=1
 	fi
+
+	router_data_upgrade_guard "$diff" || return 1
 
 	if [ -n "$diff" ]; then
 		get_image_dd "$1" of="/dev/$diskdev" bs=4096 conv=fsync

@@ -1,0 +1,188 @@
+diff --git a/admin/syslog-ng/Makefile b/admin/syslog-ng/Makefile
+index 5a5e244..06f7004 100644
+--- a/admin/syslog-ng/Makefile
++++ b/admin/syslog-ng/Makefile
+@@ -32,6 +32,7 @@ define Package/syslog-ng
+   SECTION:=admin
+   CATEGORY:=Administration
+   TITLE:=A powerful syslog daemon
++  ALTERNATIVES:=300:/sbin/logread:/usr/libexec/logread-syslog-ng
+   URL:=https://www.syslog-ng.com/products/open-source-log-management/
+   DEPENDS:=+libpcre +glib2 +libopenssl +libpthread +librt +zlib +libdbi +libjson-c +libcurl +libuuid +SYSLOGNG_LOGROTATE:logrotate
+ endef
+@@ -121,8 +122,8 @@ define Package/syslog-ng/install
+ 	$(INSTALL_DATA) ./files/syslog-ng.conf $(1)/etc
+ 	touch $(1)/etc/syslog-ng.d/.keep
+ 
+-	$(INSTALL_DIR) $(1)/sbin
+-	$(INSTALL_BIN) ./files/logread $(1)/sbin
++	$(INSTALL_DIR) $(1)/usr/libexec
++	$(INSTALL_BIN) ./files/logread $(1)/usr/libexec/logread-syslog-ng
+ 
+ 	$(INSTALL_DIR) $(1)/usr/share/syslog-ng/include/
+ 	$(CP) -r ./files/scl $(1)/usr/share/syslog-ng/include/
+diff --git a/lang/golang/golang/Makefile b/lang/golang/golang/Makefile
+index 52be4b1..1768a6b 100644
+--- a/lang/golang/golang/Makefile
++++ b/lang/golang/golang/Makefile
+@@ -6,7 +6,7 @@
+ include $(TOPDIR)/rules.mk
+ 
+ GO_VERSION_MAJOR_MINOR:=1.27
+-GO_VERSION_PATCH:=3
++GO_VERSION_PATCH:=4
+ 
+ PKG_NAME:=golang
+ PKG_VERSION:=$(GO_VERSION_MAJOR_MINOR)$(if $(GO_VERSION_PATCH),.$(GO_VERSION_PATCH))
+@@ -20,7 +20,7 @@ GO_SOURCE_URLS:=https://go.dev/dl/ \
+ 
+ PKG_SOURCE:=go$(PKG_VERSION).src.tar.gz
+ PKG_SOURCE_URL:=$(GO_SOURCE_URLS)
+-PKG_HASH:=6e7749035cf360f06b2575d162ea79df9fda8ef671889e5c375f8e50777f26bb
++PKG_HASH:=73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099
+ 
+ PKG_MAINTAINER:=Jeffery To <jeffery.to@gmail.com>
+ PKG_LICENSE:=BSD-3-Clause
+diff --git a/libs/glib2/Makefile b/libs/glib2/Makefile
+index 5ded2fb..2c65552 100644
+--- a/libs/glib2/Makefile
++++ b/libs/glib2/Makefile
+@@ -33,6 +33,9 @@ include $(INCLUDE_DIR)/package.mk
+ include $(INCLUDE_DIR)/nls.mk
+ include $(INCLUDE_DIR)/meson.mk
+ 
++# Build-host Python 3.9 lacks stdlib distutils.command; use its installed setuptools copy.
++MESON_VARS += PYTHONPATH="$(TOPDIR)/build-support/python-compat"
++
+ define Package/glib2
+   SECTION:=libs
+   CATEGORY:=Libraries
+diff --git a/net/adguardhome/Makefile b/net/adguardhome/Makefile
+index db80224..17f1c6d 100644
+--- a/net/adguardhome/Makefile
++++ b/net/adguardhome/Makefile
+@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=adguardhome
+ PKG_VERSION:=0.107.79
+-PKG_RELEASE:=1
++PKG_RELEASE:=101
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://codeload.github.com/AdguardTeam/AdGuardHome/tar.gz/v$(PKG_VERSION)?
+@@ -43,6 +43,7 @@ define Package/adguardhome
+ 	URL:=https://github.com/AdguardTeam/AdGuardHome
+ 	DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle
+ 	USERID:=adguardhome=853:adguardhome=853
++  VERSION:=9999.$(PKG_VERSION)-$(PKG_RELEASE)
+ endef
+ 
+ define Package/adguardhome/conffiles
+diff --git a/net/adguardhome/files/adguardhome.init b/net/adguardhome/files/adguardhome.init
+index 4712913..c705d75 100644
+--- a/net/adguardhome/files/adguardhome.init
++++ b/net/adguardhome/files/adguardhome.init
+@@ -95,6 +95,9 @@ start_service() {
+ 	config_list_foreach "$config_name" jail_mount_rw procd_add_jail_mount_rw
+ 
+ 	procd_close_instance
++	if [ -x /usr/sbin/home-dns-capture ]; then
++		(/usr/sbin/home-dns-capture wait >/dev/null 2>&1) &
++	fi
+ }
+ 
+ service_triggers() {
+@@ -106,3 +109,7 @@ service_triggers() {
+ 		procd_add_raw_trigger 'interface.*.up' 5000 /etc/init.d/adguardhome restart
+ 	fi
+ }
++
++stop_service() {
++	[ ! -x /usr/sbin/home-dns-capture ] || /usr/sbin/home-dns-capture stop
++}
+diff --git a/net/nikki/Makefile b/net/nikki/Makefile
+index fc260e6..dc98036 100644
+--- a/net/nikki/Makefile
++++ b/net/nikki/Makefile
+@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=nikki
+ PKG_VERSION:=2026.10.10
+-PKG_RELEASE:=1
++PKG_RELEASE:=101
+ 
+ PKG_LICENSE:=GPL3.0+
+ PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
+@@ -15,6 +15,7 @@ define Package/nikki
+   TITLE:=Transparent Proxy with Mihomo on OpenWrt.
+   URL:=https://github.com/nikkinikki-org
+   DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +mihomo
++  VERSION:=9999.$(PKG_VERSION)-$(PKG_RELEASE)
+ endef
+ 
+ define Package/nikki/conffiles
+diff --git a/net/nikki/files/ucode/include.uc b/net/nikki/files/ucode/include.uc
+index 33999f1..f242076 100644
+--- a/net/nikki/files/ucode/include.uc
++++ b/net/nikki/files/ucode/include.uc
+@@ -51,7 +51,7 @@ export function trim_all(obj) {
+ };
+ 
+ export function get_cgroups_version() {
+-	return system('mount | grep -q -w "^cgroup"') == 0 ? 1 : 2;
++	return system('test -f /sys/fs/cgroup/cgroup.controllers') == 0 ? 2 : 1;
+ };
+ 
+ export function get_users() {
+diff --git a/net/tailscale/Makefile b/net/tailscale/Makefile
+index 23ec7a7..3f2df1e 100644
+--- a/net/tailscale/Makefile
++++ b/net/tailscale/Makefile
+@@ -8,12 +8,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=tailscale
+-PKG_VERSION:=1.84.2
++PKG_VERSION:=1.104.7
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://codeload.github.com/tailscale/tailscale/tar.gz/v$(PKG_VERSION)?
+-PKG_HASH:=32673e5552e1176f1028a6a90a4c892d2475c92d1e952ca16156dc523d14d914
++PKG_HASH:=fa1c922b33d0f6db6b073800d7a62fa84081323d247b21547c63a98ed7ecac14
+ 
+ PKG_MAINTAINER:=Zephyr Lykos <self@mochaa.ws>, \
+ 		Sandro Jäckel <sandro.jaeckel@gmail.com>
+@@ -43,6 +43,7 @@ define Package/tailscale
+   URL:=https://tailscale.com
+   DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +kmod-tun
+   PROVIDES:=tailscaled
++  VERSION:=9999.$(PKG_VERSION)-$(PKG_RELEASE)
+ endef
+ 
+ define Package/tailscale/description
+diff --git a/net/tailscale/files/tailscale.init b/net/tailscale/files/tailscale.init
+index 4495ad5..012494e 100644
+--- a/net/tailscale/files/tailscale.init
++++ b/net/tailscale/files/tailscale.init
+@@ -45,3 +45,7 @@ start_service() {
+ stop_service() {
+   /usr/sbin/tailscaled --cleanup
+ }
++
++service_started() {
++	[ ! -x /usr/sbin/home-nikki-local-input ] || /usr/sbin/home-nikki-local-input --wait
++}
+diff --git a/net/vsftpd/files/vsftpd.init b/net/vsftpd/files/vsftpd.init
+index 9448309..aac6a6a 100644
+--- a/net/vsftpd/files/vsftpd.init
++++ b/net/vsftpd/files/vsftpd.init
+@@ -5,7 +5,7 @@ START=50
+ USE_PROCD=1
+ BIN="/usr/sbin/vsftpd"
+ 
+-. /lib/functions.sh
++. "${IPKG_INSTROOT}/lib/functions.sh"
+ 
+ PORT=21
+ OUTPUT_CONF="/var/etc/vsftpd.conf"

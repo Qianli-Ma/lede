@@ -30,3 +30,12 @@ git-src
 .cproject
 .ccache
 .vscode*
+
+# Private site captures and generated build/test state.
+/site-profiles/
+/codex-build/
+/.dual-package*
+/build-support/python-compat/
+**/__pycache__/
+**/node_modules/
+/package/utils/luci-app-dashboard-hub/tests/external-responses.json
