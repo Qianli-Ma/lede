@@ -14,8 +14,9 @@ Allow at least 60 GiB free for downloads and build outputs, more for image tests
 The selected image has a 1 GiB boot and 16 GiB ext4 root partition.
 
 ```sh
-git clone --branch codex/agc-dashboard-rebuild-20261206 https://github.com/Qianli-Ma/lede.git
+git clone https://github.com/Qianli-Ma/lede.git
 cd lede
+cp build-support/feeds.conf.lock feeds.conf
 ./scripts/feeds update -a
 python3 build-support/prepare-feeds.py apply
 python3 build-support/prepare-feeds.py install
@@ -34,7 +35,9 @@ outside Git. See [BUILD-SITES.md](../BUILD-SITES.md) for optional private two-si
 packaging. The historical configured image's exact checksum is not a public
 build target: its private overlay and original signing key are not published.
 
-`feeds.conf.default` pins public commits. `feeds.lock.json` locks patched files
+`build-support/feeds.conf.lock` pins public commits. Copy it to the native
+Git-ignored `feeds.conf` override before preparing this build. The upstream
+`feeds.conf.default` remains unchanged, including its video feed. `feeds.lock.json` locks patched files
 and 35 compatibility files restored from older public LuCI/packages revisions.
 `prepare-feeds.py apply` requires pristine pinned feeds and checks every input
 before writing. Use `check` on prepared feeds; do not update feeds afterwards
@@ -101,7 +104,8 @@ separate tests. Domain/IPv6 URL generation and inactive links have URL tests.
 - Browser fixtures: VM commit `fcb19b8828a8b4bd1d5db38fd7031d00d38b312a`.
 - Historical local feed pin: VM commit `414d2ed3a20a7092712d1d6b7cea24c6b2c3371b`.
 
-The release branch retains the validated base. Existing rootguard, SSD/image,
+The original receipt retains the validated base; subsequent merge receipts
+identify the exact tested integration revision. Existing rootguard, SSD/image,
 OpenSSL, wireless and feed compatibility changes are included because the
 selected image depended on them. Publishing does not deploy any of them.
 
@@ -137,7 +141,9 @@ The 2026-12-06 merge-tree check against upstream master
 `4d966b61c4dcc86db32c983a6ac1656b8be9f2f3` found two content conflicts:
 `feeds.conf.default` and `package/libs/openssl/Makefile`. During a future update,
 retain/review the release feed locks, and reconcile the OpenSSL source version
-with the maintained release/version convention. This is a conflict report,
+with the maintained release/version convention. The feed conflict was removed
+when integrating PR #1 by keeping fixed feed inputs in the separate build
+profile. This is a historical conflict report,
 not a tested upgrade to that upstream version. No upstream merge was applied
 to the validated release source.
 
@@ -178,3 +184,18 @@ The four-panel LuCI browser evidence remains dated 2026-12-02; this publication
 run tested the newly compiled core authentication and image contents, without
 repeating that full browser suite. GitHub Actions was not executed and no online
 router was changed. The receipt commit adds documentation only after validation.
+
+## PR #1 integration with master
+
+The integration keeps all commits already on master, including the Linux
+6.18.62 update. It resolves the feed conflict by restoring master's exact
+feeds.conf.default and storing the six reviewed pins in feeds.conf.lock.
+Both manual instructions and Actions copy that file to the native feeds.conf
+override. On an existing build checkout, perform this copy once before running
+prepare-feeds.py; a missing or changed override fails visibly.
+
+Normal git pull --no-rebase upstream master remains available. The repository
+keeps merge ancestry, and upstream feed defaults can update without editing the
+fixed build profile. Feed revisions and maintained package patches are still
+reviewed separately; overlapping source changes can require ordinary conflict
+resolution. Historical image checksums apply only to their named commits.

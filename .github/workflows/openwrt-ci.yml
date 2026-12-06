@@ -69,6 +69,7 @@ jobs:
 
       - name: Update feeds
         run: |
+          cp build-support/feeds.conf.lock feeds.conf
           ./scripts/feeds update -a
           python3 build-support/prepare-feeds.py apply
           python3 build-support/prepare-feeds.py install

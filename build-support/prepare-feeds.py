@@ -14,13 +14,16 @@ def main():
     args = parser.parse_args()
     top = Path(__file__).resolve().parents[1]
     lock = json.loads((top / 'build-support/feeds.lock.json').read_text())
+    effective = top / 'feeds.conf'
+    if not effective.is_file():
+        raise RuntimeError('Copy build-support/feeds.conf.lock to feeds.conf before preparing this build')
     pins = {}
-    for line in (top / 'feeds.conf.default').read_text().splitlines():
+    for line in effective.read_text().splitlines():
         if line.startswith('src-git '):
             _, name, ref = line.split()
             pins[name] = ref
     if pins != {name: item['url'] + '^' + item['commit'] for name, item in lock['feeds'].items()}:
-        raise RuntimeError('feeds.conf.default differs from build-support/feeds.lock.json')
+        raise RuntimeError('feeds.conf differs from build-support/feeds.lock.json')
 
     # Check every feed before the first write; apply only to pristine pinned inputs.
     for name, item in lock['feeds'].items():
