@@ -73,11 +73,12 @@ PLAYWRIGHT_BROWSERS_PATH=/tmp/dashboard-audit/browsers /tmp/dashboard-audit/node
 python3 package/utils/luci-app-dashboard-hub/tests/record-external.py /tmp/dashboard-audit/external-responses.json
 ```
 
-For a dual-site release, extract a sparse raw disk with
-`python3 package/utils/luci-app-dashboard-hub/tests/verify-image.py RELEASE NEW_OUTPUT`.
+Extract and verify a sparse raw disk with
+`python3 package/utils/luci-app-dashboard-hub/tests/verify-image.py IMAGE_OR_RELEASE NEW_OUTPUT`.
+The first argument can be the standard make image (with its native manifest
+beside it) or a completed dual-site release directory.
 This checks the signed gzip container, ext4 filesystem and 12 installed
-dashboard/core file hashes against native packages. For standard make output,
-decompress its `.img.gz` to a raw disk image before running the boot fixture.
+dashboard/core file hashes against native packages. Use the generated `NEW_OUTPUT/firmware.raw` with the boot fixture.
 
 Run `tests/boot.py fixed RAW_IMAGE /tmp/dashboard-audit /` inside
 `bwrap --unshare-all`, with `/` read-only, `/dev` and `/proc` available, and
@@ -139,3 +140,12 @@ retain/review the release feed locks, and reconcile the OpenSSL source version
 with the maintained release/version convention. This is a conflict report,
 not a tested upgrade to that upstream version. No upstream merge was applied
 to the validated release source.
+
+## GitHub Actions
+
+The existing OpenWrt-CI workflow now runs the same public feed preparation,
+configuration and APK source steps, then verifies the built image's filesystem
+and dashboard/core files. It retains its existing schedule and supports manual
+workflow dispatch. It uses Python 3.11 and the builder's host setuptools 78.1.1.
+It builds a generic image without private site inputs. Publication does not
+trigger a workflow run; VM build results are reported separately from Actions.

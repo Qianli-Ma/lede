@@ -1,4 +1,4 @@
-"""Extract an AGC candidate sparsely and compare its dashboard files to the build."""
+"""Extract a native image or AGC release and compare its dashboard files to the build."""
 from pathlib import Path
 import hashlib, json, os, re, struct, subprocess, sys
 
@@ -6,12 +6,21 @@ top = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(top))
 from firmware_gzip import payload_chunks, verify_container
 
-release, output = map(Path, sys.argv[1:3])
+candidate, output = map(Path, sys.argv[1:3])
 os.umask(0o077)
 output.mkdir(parents=True)
-state = json.loads((release/'status.json').read_text())
-assert state['state'] == 'succeeded'
-image = Path(state['sites']['agc']['image'])
+if candidate.is_dir():
+    state = json.loads((candidate/'status.json').read_text())
+    assert state['state'] == 'succeeded'
+    image = Path(state['sites']['agc']['image'])
+    manifest_path = candidate/'agc/packages.manifest'
+elif candidate.is_file():
+    image = candidate
+    manifests = list(image.parent.glob('*.manifest'))
+    assert len(manifests) == 1, 'Expected one native target manifest beside the image'
+    manifest_path = manifests[0]
+else:
+    raise FileNotFoundError(candidate)
 tools = top/'staging_dir/host/bin'
 report = verify_container(image, tools, top/'key-build.pub', output/'format')
 chunks = iter(payload_chunks(image))
@@ -72,7 +81,7 @@ assert re.search(rb'Mode:\s+0644\b', debug('stat /usr/share/dashboard-hub/handof
 fscheck = subprocess.run([str(tools/'e2fsck'), '-fn', str(output/'root.ext4')], capture_output=True, text=True)
 (output/'e2fsck.log').write_text(fscheck.stdout+fscheck.stderr)
 assert fscheck.returncode == 0, 'Filesystem check failed'
-manifest = (release/'agc/packages.manifest').read_text()
+manifest = manifest_path.read_text()
 assert 'luci-app-dashboard-hub - 2026.10.25-5\n' in manifest
 assert 'mihomo - 1.19.33-3\n' in manifest
 result = {'result':'passed', 'image':str(image), 'sha256':sha(image), 'format':report, 'rootfs_file_hashes':hashes}
