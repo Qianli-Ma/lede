@@ -156,3 +156,25 @@ Mihomo. It removes only a stale Mihomo link through the native feeds uninstall
 command before reinstalling, preserving the normal source choices of its dependencies. The check action rejects any
 other Mihomo owner, even when every patch file hash is correct. Copy the public
 configuration and run make defconfig after installation as shown above.
+
+## Completed public-source rebuild — 2026-12-07
+
+[The rebuild receipt](rebuild-validation-20261207.json) records native validation
+of source commit `3f9824d06c95eb425fbccbd68d1e2633ab2c2a46`. A new toolchain,
+kernel and package build completed using only the verified public download cache.
+Cold installation exposed a duplicate-feed Mihomo selection: the unpatched
+packages recipe rejected the correct WebSocket header key. After explicit
+helloworld selection and a clean core rebuild, the same authentication test
+returned HTTP 401/401/200 and WebSocket false/false/true for missing, wrong and
+correct synthetic keys. Enabled configuration choices remained unchanged.
+
+The generic EFI image completed native generation with revision
+`r0+8275-3f9824d06`; signature, gzip CRC, readonly ext4 check and all 12
+installed dashboard/core file comparisons passed. All 526 dashboard files match
+the historical browser-tested package. The image and signing key stay on the
+builder; no firmware or private device overlay was uploaded to GitHub.
+
+The four-panel LuCI browser evidence remains dated 2026-12-02; this publication
+run tested the newly compiled core authentication and image contents, without
+repeating that full browser suite. GitHub Actions was not executed and no online
+router was changed. The receipt commit adds documentation only after validation.
