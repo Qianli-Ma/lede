@@ -1,0 +1,89 @@
+{
+  "verification_date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "verified_source_commit": "c18a02d01d34275de3f7baaf9842d96f0b114418",
+  "integration": {
+    "pr": 1,
+    "previous_pr_head": "04ec313d5c6fbb6059a77c66492759b8c1d722a1",
+    "master_parent": "80122feac964889bc69b62420cedfefaaf701eb0",
+    "method": "merge; both parents retained",
+    "resolved_conflicts": [
+      "feeds.conf.default"
+    ],
+    "resolution": "Keep master feeds.conf.default verbatim; move reviewed pins to build-support/feeds.conf.lock; manual and CI builds copy it to native ignored feeds.conf"
+  },
+  "build": {
+    "result": "passed",
+    "target": "x86/64",
+    "kernel": "6.18.62",
+    "revision": "r0+8286-c18a02d01",
+    "scope": "incremental native build with existing toolchain and public download cache; no private overlay",
+    "selected_package_options": 705,
+    "package_configuration_delta": [],
+    "enabled_configuration_added": [
+      "CONFIG_DEFAULT_luci-theme-design=y"
+    ],
+    "theme_note": "The theme was already selected in the baseline; only the master default marker was added",
+    "fresh_feed_preparation": "six fresh feed checkouts, apply/install/check and defconfig passed",
+    "missing_or_unpinned_feeds_override": "rejected with exit 1",
+    "manifest_packages": {
+      "kernel": "6.18.62-1-6304b3660957e61da216d04e20d1eb62",
+      "luci-app-dashboard-hub": "2026.10.25-5",
+      "mihomo": "1.19.33-3"
+    }
+  },
+  "image": {
+    "name": "openwrt-x86-64-generic-ext4-combined-efi.img.gz",
+    "bytes": 329145963,
+    "sha256": "4637c86aaee98b9db9561c4320224c94aedd66f3acd4e641dfe138d60ebb7bfe",
+    "format": {
+      "gzip_crc_valid": true,
+      "metadata_trailer_bytes": 532,
+      "signature_verified": true
+    },
+    "readonly_ext4_check": "passed",
+    "verified_rootfs_files": {
+      "www/luci-static/resources/view/dashboard-hub/overview.js": "d1a67cf7aee6fc61dbb968c5d0d2c0316bf86aa5fe346d5b1cf23f668eeab247",
+      "www/luci-static/resources/dashboard-hub/connection.js": "1a9eb41818061e43ddc1545b9e841e2f66c11c4bb3dab10cddb391a5cfb2f9fb",
+      "usr/share/dashboard-hub/handoff.js": "3c1f34432a7c1a0831813194f782c5a48c71ede12fe409934a41b2962aaf73fb",
+      "usr/share/dashboard-hub/metacubexd/index.html": "72500dbb8c93d8907960cd363a5922df2eec7274532dd19f1afd4dc5c477fb04",
+      "usr/share/dashboard-hub/versions/metacubexd.json": "2a8ce957bf6c7d6d3b0b22ac984de5a706057f43dbf1fe9c9f8a1589d7bd0f6a",
+      "usr/share/dashboard-hub/zashboard/index.html": "d07c507bc40fbed35142a646dd45fb5306d08536422094f0a69f0f4020d1658e",
+      "usr/share/dashboard-hub/versions/zashboard.json": "bbaa059a248d465af8fa205db95fc3eb23ac9acf3bf671d0cb4107b5b94f9125",
+      "usr/share/dashboard-hub/yacd/index.html": "7af7712e99ed3a2876548ea874d4f068e9601b29c91f36d02dbe4702c2a04b1c",
+      "usr/share/dashboard-hub/versions/yacd.json": "d03dcdba1fa4260b5068fd54fd4e2ed0b1a1b5f69d208e43a766f5fd809a0caa",
+      "usr/share/dashboard-hub/razord/index.html": "bc4b600c0ff951f82d5f176390c5ca59f70666cc46f272e6c7be46c7fa31053f",
+      "usr/share/dashboard-hub/versions/razord.json": "ffa3018ba0106dba4721dc21ff2ed15e1637312e8308d93517a2982a97dcd217",
+      "usr/libexec/mihomo": "4e5b606ecbf2e516936182796f4bc2b0df9368dd08a7619937bf6471ba5a00a9"
+    },
+    "live_root_guard": "present in final image"
+  },
+  "checks": {
+    "controller_address_cases": 8,
+    "inactive_nikki_links": 4,
+    "python_syntax": "passed",
+    "workflow_yaml_syntax": "passed",
+    "dashboard_and_core_hashes": "all 12 identical to previously validated 3f9824d06 image",
+    "authentication_reference": "rebuild-validation-20261207.json; identical core binary, not rerun for this integration"
+  },
+  "upstream_merge_check": {
+    "upstream_commit": "4d966b61c4dcc86db32c983a6ac1656b8be9f2f3",
+    "content_conflicts": [
+      "package/libs/openssl/Makefile"
+    ],
+    "merge_applied": false,
+    "note": "Ordinary future upstream merge remains available; overlapping maintained OpenSSL edits need review"
+  },
+  "not_tested": [
+    "GitHub Actions execution",
+    "New full four-panel browser run; historical 2026-12-02 evidence retained",
+    "Physical-router boot or real-key authentication",
+    "Full Nikki startup and live domain/IPv6 or inactive-Nikki nginx browser flows"
+  ],
+  "scope": {
+    "online_routers_changed": false,
+    "firmware_uploaded_to_github": false,
+    "private_site_inputs_published": false,
+    "upstream_repositories_modified": false
+  }
+}

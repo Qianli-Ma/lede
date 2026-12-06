@@ -199,3 +199,17 @@ keeps merge ancestry, and upstream feed defaults can update without editing the
 fixed build profile. Feed revisions and maintained package patches are still
 reviewed separately; overlapping source changes can require ordinary conflict
 resolution. Historical image checksums apply only to their named commits.
+
+[The integration receipt](pr1-master-integration-20261207.json) records a passed
+native incremental build of merge commit c18a02d01 with Linux 6.18.62, using the
+existing toolchain and no private overlay. All 705 selected package options
+match the earlier validated configuration; master adds only the default marker
+for the already selected design theme. Image signature, gzip CRC, readonly
+ext4 and all 12 dashboard/core file hashes pass. The rootguard is present in
+the final image, and those dashboard/core hashes match the previously validated
+image exactly.
+
+A new merge-tree check against upstream 4d966b61c finds only the maintained
+OpenSSL Makefile conflict. That upstream revision was not merged. Full browser,
+Actions and physical-device tests were not repeated. The receipt is a
+documentation-only addition after the tested source commit.
