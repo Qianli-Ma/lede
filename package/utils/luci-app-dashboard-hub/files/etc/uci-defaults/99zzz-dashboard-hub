@@ -1,0 +1,55 @@
+#!/bin/sh
+# Package-owned assets; native UCI is the controller/web configuration authority.
+lan="$(uci -q get network.lan.ipaddr)"
+case "$lan" in 10.0.1.1|10.0.2.1) ;; *) exit 0 ;; esac
+if uci -q get nikki.config >/dev/null; then
+ path="$(uci -q get nikki.mixin.ui_path)"
+ panel="$(uci -q get nikki.mixin.ui_name)"
+ case "$panel" in ''|metacubexd|zashboard|yacd|razord) known=1 ;; *) known=0 ;; esac
+ case "$path" in ''|ui)
+  if [ "$known" = 1 ]; then uci set nikki.mixin.ui_path='/usr/share/dashboard-hub'; path=/usr/share/dashboard-hub; fi
+ ;; esac
+ if [ "$path" = /usr/share/dashboard-hub ]; then
+  [ -n "$panel" ] || { panel=metacubexd; uci set nikki.mixin.ui_name="$panel"; }
+  if [ "$known" = 1 ]; then
+   url="$(jsonfilter -i "/usr/share/dashboard-hub/versions/$panel.json" -e '@.url')"
+   oldurl="$(uci -q get nikki.mixin.ui_url)"
+   case "$oldurl" in ''|https://github.com/MetaCubeX/metacubexd/*|https://github.com/Zephyruso/zashboard/*|https://github.com/MetaCubeX/Yacd-meta/*|https://github.com/MetaCubeX/Razord-meta/*)
+    [ -z "$url" ] || uci set nikki.mixin.ui_url="$url" ;;
+   esac
+  fi
+  safe="$(uci -q get nikki.procd.env_safe_paths)"
+  case ":$safe:" in *:/usr/share/dashboard-hub:*) ;; *) uci set "nikki.procd.env_safe_paths=${safe:+$safe:}/usr/share/dashboard-hub" ;; esac
+  uci commit nikki
+ else
+  logger -t dashboard-hub 'Custom UI path/name preserved; packaged dashboards available under /usr/share/dashboard-hub'
+ fi
+fi
+# An inactive/missing Nikki does not authorize changing SSR Plus or enabling a core.
+if [ "$lan" = 10.0.2.1 ] && [ "$(uci -q get nikki.config.enabled)" != 1 ] && uci -q get nginx.global >/dev/null; then
+ old="$(uci -q get nginx.dashboard_hub.root)"
+ case "$old" in '')
+  uci set nginx.dashboard_hub=server
+  uci -q delete nginx.dashboard_hub.listen
+  uci add_list 'nginx.dashboard_hub.listen=10.0.2.1:9092'
+  uci set nginx.dashboard_hub.server_name='dashboard_hub'
+  uci set nginx.dashboard_hub.root='/usr/share/dashboard-hub'
+  uci set nginx.dashboard_hub.index='index.html'
+  uci -q delete nginx.dashboard_hub.include
+  uci add_list nginx.dashboard_hub.include='restrict_locally'
+  uci set nginx.dashboard_hub.access_log='off'
+  uci commit nginx
+ ;; /www/mihomo-dashboards) uci set nginx.dashboard_hub.root='/usr/share/dashboard-hub'; uci commit nginx ;;
+ /usr/share/dashboard-hub) : ;;
+ *) logger -t dashboard-hub 'Custom nginx hub preserved' ;; esac
+fi
+# Private local repository: no network endpoint, no added trust keys.
+# The existing firmware signing key and opkg's normal signature checks are required.
+if [ "$lan" = 10.0.1.1 ] && [ -f /etc/opkg/keys/aab287b1494fde51 ] && grep -q '^option check_signature' /etc/opkg.conf; then
+ conf=/etc/opkg/customfeeds.conf
+ if ! grep -q '^src/gz network_proxy_local ' "$conf" 2>/dev/null; then
+  printf '\nsrc/gz network_proxy_local file:///srv/data/site-package-feed\n' >> "$conf"
+ fi
+fi
+
+exit 0

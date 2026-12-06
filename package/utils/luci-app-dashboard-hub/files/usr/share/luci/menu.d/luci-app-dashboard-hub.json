@@ -1,0 +1,1 @@
+{"admin/services/dashboard-hub":{"title":"代理面板","order":55,"action":{"type":"view","path":"dashboard-hub/overview"},"depends":{"acl":["luci-app-dashboard-hub"]}}}

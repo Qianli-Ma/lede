@@ -1,13 +1,12 @@
-src-git packages https://github.com/coolsnowwolf/packages.git
-#src-git luci https://github.com/coolsnowwolf/luci.git
-#src-git luci https://github.com/coolsnowwolf/luci.git;openwrt-23.05
-#src-git luci https://github.com/coolsnowwolf/luci.git;openwrt-24.10
-src-git luci https://github.com/coolsnowwolf/luci.git;openwrt-25.12
-src-git routing https://github.com/coolsnowwolf/routing.git
-src-git telephony https://github.com/coolsnowwolf/telephony.git
-src-git helloworld https://github.com/fw876/helloworld.git
-#src-git qmodem https://github.com/FUjr/modem_feeds.git
-#src-git video https://github.com/openwrt/video.git
-#src-git targets https://github.com/openwrt/targets.git
-#src-git oldpackages http://git.openwrt.org/packages.git
-#src-link custom /usr/src/openwrt/custom-feed
+# packages: master, resolved 2026-11-17
+src-git packages https://github.com/coolsnowwolf/packages.git^ace4b4f71f7bdfc890c09d3169daedc2bebd1fa4
+# luci: openwrt-25.12, resolved 2026-11-17
+src-git luci https://github.com/coolsnowwolf/luci.git^24268e57f3a334f7e8206efaceb418dee98e61cc
+# routing: main, resolved 2026-11-17
+src-git routing https://github.com/coolsnowwolf/routing.git^2d0f967bd6bd95d4c0d3c330e4713e79d75b4c54
+# telephony: master, resolved 2026-11-17
+src-git telephony https://github.com/coolsnowwolf/telephony.git^d3bcb153813b1ff34b3dd0f1bf0dc913984f2921
+# helloworld: dev, resolved 2026-11-17
+src-git helloworld https://github.com/fw876/helloworld.git^c9525e69126d38eb9f117f2448a58678aa4eec7c
+# istore: main, resolved 2026-11-17
+src-git istore https://github.com/linkease/istore^a97ace34f2da358a015b094d326bba2697697f2e

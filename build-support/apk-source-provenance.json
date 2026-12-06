@@ -1,0 +1,13 @@
+{
+  "upstream_commit": "b5a31c0d865342ad80be10d68f1bb3d3ad9b0866",
+  "upstream_snapshot_url": "https://gitlab.alpinelinux.org/alpine/apk-tools/-/archive/b5a31c0d865342ad80be10d68f1bb3d3ad9b0866/apk-tools-b5a31c0d865342ad80be10d68f1bb3d3ad9b0866.tar.gz",
+  "snapshot_sha256": "598056e338fa96af030b0f6f2127cc7df151e6f078b0e44a5cae95cc4bba1f79",
+  "canonical_archive_sha256": "ab1253f628f5f5134a61082bae484241a9a87cd65915b60dd2ea6f40e98eb933",
+  "source_files_compared": 416,
+  "content_differences": 0,
+  "mode_normalization": "0644 data, 0755 executable/directories; safe original relative symlink preserved",
+  "timestamp": 1772021759,
+  "recipe": "GNU tar --numeric-owner --owner=0 --group=0 --mode=a-s --sort=name --mtime=@1772021759 -c apk-3.0.5 | xz -zc -7e",
+  "source_code_changed": false,
+  "source_version_changed": false
+}

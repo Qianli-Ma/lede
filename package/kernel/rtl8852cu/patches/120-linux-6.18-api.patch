@@ -1,0 +1,157 @@
+--- a/include/osdep_service_linux.h
++++ b/include/osdep_service_linux.h
+@@ -687,7 +687,7 @@
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
+ static inline void timer_hdl(struct timer_list *in_timer)
+ {
+-	_timer *ptimer = from_timer(ptimer, in_timer, timer);
++	_timer *ptimer = container_of(in_timer, _timer, timer);
+ 
+ 	ptimer->function(ptimer->arg);
+ }
+@@ -727,12 +727,20 @@
+ 
+ __inline static void _cancel_timer(_timer *ptimer, u8 *bcancelled)
+ {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++	*bcancelled = timer_delete_sync(&ptimer->timer) == 1 ? 1 : 0;
++#else
+ 	*bcancelled = del_timer_sync(&ptimer->timer) == 1 ? 1 : 0;
++#endif
+ }
+ 
+ __inline static void _cancel_timer_async(_timer *ptimer)
+ {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++	timer_delete(&ptimer->timer);
++#else
+ 	del_timer(&ptimer->timer);
++#endif
+ }
+ 
+ /*work*/
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -3413,7 +3413,11 @@
+ }
+ #endif /* LINUX_VERSION_CODE >= 4.5.0 */
+ 
+-static int cfg80211_rtw_set_wiphy_params(struct wiphy *wiphy, u32 changed)
++static int cfg80211_rtw_set_wiphy_params(struct wiphy *wiphy,
++#if (RTW_CFG80211_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++	int radio_idx,
++#endif
++	u32 changed)
+ {
+ #if 0
+ 	struct iwm_priv *iwm = wiphy_to_iwm(wiphy);
+@@ -4395,6 +4399,9 @@
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0))
+ 	struct wireless_dev *wdev,
+ #endif
++#if (RTW_CFG80211_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++	int radio_idx,
++#endif
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 36)) || defined(COMPAT_KERNEL_RELEASE)
+ 	enum nl80211_tx_power_setting type, int mbm)
+ #else
+@@ -4434,6 +4441,9 @@
+ static int cfg80211_rtw_get_txpower(struct wiphy *wiphy,
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0))
+ 	struct wireless_dev *wdev,
++#endif
++#if (RTW_CFG80211_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++	int radio_idx, unsigned int link_id,
+ #endif
+ 	int *dbm)
+ {
+@@ -6348,6 +6358,9 @@
+ #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0)) */
+ 
+ static int cfg80211_rtw_set_monitor_channel(struct wiphy *wiphy
++#if (RTW_CFG80211_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++	, struct net_device *dev
++#endif
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0))
+ 	, struct cfg80211_chan_def *chandef
+ #else
+--- a/os_dep/osdep_service_linux.c
++++ b/os_dep/osdep_service_linux.c
+@@ -396,7 +396,11 @@
+ {
+ 	struct file *fp;
+ 
+-	MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
++#else
++MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++#endif
+ 	fp = filp_open(path, flag, mode);
+ 	if (IS_ERR(fp)) {
+ 		*fpp = NULL;
+@@ -431,7 +435,11 @@
+ 
+ 	while (sum < len) {
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
+-		MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++		#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
++#else
++MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++#endif
+ 		rlen = kernel_read(fp, buf + sum, len - sum, &fp->f_pos);
+ #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 1, 0))
+ 		rlen = __vfs_read(fp, buf + sum, len - sum, &fp->f_pos);
+@@ -463,7 +471,11 @@
+ 
+ 	while (sum < len) {
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
+-		MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++		#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
++#else
++MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++#endif
+ 		wlen = kernel_write(fp, buf + sum, len - sum, &fp->f_pos);
+ #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 1, 0))
+ 		wlen = __vfs_write(fp, buf + sum, len - sum, &fp->f_pos);
+@@ -511,7 +523,11 @@
+ 	#endif
+ 	char buf;
+ 
+-	MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
++#else
++MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++#endif
+ 	fp = filp_open(path, O_RDONLY, 0);
+ 	if (IS_ERR(fp))
+ 		ret = PTR_ERR(fp);
+@@ -730,7 +746,11 @@
+ 	else
+ 		return _FALSE;
+ #else
+-	MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
++#else
++MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++#endif
+ 	RTW_INFO("%s() Android GKI prohibbit kernel_read, return _TRUE\n", __func__);
+ 	return  _TRUE;
+ #endif /* !defined(CONFIG_RTW_ANDROID_GKI) */
+@@ -750,7 +770,11 @@
+ 	else
+ 		return _FALSE;
+ #else
+-	MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
++#else
++MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++#endif
+ 	RTW_INFO("%s() Android GKI prohibbit kernel_read, return _TRUE\n", __func__);
+ 	*sz = 0;
+ 	return  _TRUE;

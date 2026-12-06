@@ -1,0 +1,1 @@
+{"luci-app-dashboard-hub":{"description":"Read the native Nikki controller location for dashboard links","read":{"uci":["nikki","nginx"]}}}

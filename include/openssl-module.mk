@@ -46,6 +46,11 @@ OPENSSL_UCI="$$$${IPKG_INSTROOT}/etc/config/openssl"
 	&& uci -q get openssl.$(MOD_NAME) >/dev/null \
 	&& exit 0
 
+# Preserve an already captured module section during offline image assembly.
+[ -n "$$$${IPKG_INSTROOT}" ] \
+	&& grep -Fq "config $(MOD_TYPE) '$(MOD_NAME)'" "$$$${OPENSSL_UCI}" \
+	&& exit 0
+
 cat << EOF >> "$$$${OPENSSL_UCI}"
 
 config $(MOD_TYPE) '$(MOD_NAME)'

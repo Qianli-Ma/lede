@@ -6,5 +6,7 @@ define Device/generic
 	kmod-igb kmod-igc kmod-ixgbe kmod-r8168 kmod-tg3 \
 	kmod-ixgbevf
   GRUB2_VARIANT := generic
+  # Home/AGC SSD installs use only the ext4 combined EFI image.
+  IMAGES := combined-efi.img.gz
 endef
 TARGET_DEVICES += generic

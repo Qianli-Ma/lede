@@ -1,0 +1,37 @@
+{
+  "base_source_commit": "74a59a5826862feacff9b9e9c93d28aec31aefd8",
+  "packages": {
+    "luci-app-dashboard-hub": "2026.10.25-5",
+    "mihomo": "1.19.33-3"
+  },
+  "core_patch_sha256": "15cb964ec48905a0139501d99b0f00db4ebaf40789301846d9c38b7313da9bff",
+  "dashboard_assets": {
+    "metacubexd": {
+      "url": "https://github.com/MetaCubeX/metacubexd/archive/28a9589f6239bbafc24e87bbf5e5b4997fe42e59.zip",
+      "revision": "28a9589f6239bbafc24e87bbf5e5b4997fe42e59",
+      "sha256": "de2bf0500702b7dea8cfb254358c3871727540993fcaf56e4f909c8493f6eb6f",
+      "file": "dashboard-metacubexd-28a9589f6239bbafc24e87bbf5e5b4997fe42e59.zip"
+    },
+    "yacd": {
+      "url": "https://github.com/MetaCubeX/Yacd-meta/archive/4a759007e8887da47d599f88274faa9810feadcc.zip",
+      "revision": "4a759007e8887da47d599f88274faa9810feadcc",
+      "sha256": "7ef005e420832b804a71e7970d62dde95b26cda59759d6751048bf5b6c4454f3",
+      "file": "dashboard-yacd-4a759007e8887da47d599f88274faa9810feadcc.zip"
+    },
+    "razord": {
+      "url": "https://github.com/MetaCubeX/Razord-meta/archive/197d540ef7c0a4842b812e2af86d1c2d76233be3.zip",
+      "revision": "197d540ef7c0a4842b812e2af86d1c2d76233be3",
+      "sha256": "c45d6d1c82cb9ad12d474704300b03cf5b8b91687321895905a8e99e714619a5",
+      "file": "dashboard-razord-197d540ef7c0a4842b812e2af86d1c2d76233be3.zip"
+    },
+    "zashboard": {
+      "url": "https://github.com/Zephyruso/zashboard/releases/download/v3.29.1/dist.zip",
+      "revision": "v3.29.1",
+      "sha256": "4f16cce229e223bd07b5a3daccfbfb8bf349d7335572d412959284ab6c9bab50",
+      "file": "dashboard-zashboard-v3.29.1.zip"
+    }
+  },
+  "validated_vm_mihomo_feed_commit": "32fe4846f52f1fad220fc4beea352752da398590",
+  "mihomo_public_feed_commit": "c9525e69126d38eb9f117f2448a58678aa4eec7c",
+  "mihomo_feed_patch": "build-support/feed-patches/helloworld.patch"
+}

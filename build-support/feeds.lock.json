@@ -1,0 +1,218 @@
+{
+  "feeds": {
+    "packages": {
+      "url": "https://github.com/coolsnowwolf/packages.git",
+      "commit": "ace4b4f71f7bdfc890c09d3169daedc2bebd1fa4",
+      "modified_files": {
+        "admin/syslog-ng/Makefile": "6e8ff6e5041cd8c160723ef48b13fa6337bb14aa2627d9b422b5cfd60df54acd",
+        "lang/golang/golang/Makefile": "52501a080bf8f9948eb19503afb68f2bbd2c98074fcc26af5f9a759bfef24024",
+        "libs/glib2/Makefile": "2ca0b303ea7295eb7214d1779298d98c22ec5b4f994ab664a11c58701d752d2e",
+        "net/adguardhome/Makefile": "541269f5e77e697b55ef36c57d53b6621058e109ebec278e4367712cd7f39b30",
+        "net/adguardhome/files/adguardhome.init": "b43a49e2952370b4a3d0654c18373b268a05b1794a9bf4e20ec8de5732bd808d",
+        "net/nikki/Makefile": "d0626769965f1b5e1e32dfbe5d9161e1baf3634e4bb0801a67cacd4b230c0f2c",
+        "net/nikki/files/ucode/include.uc": "62f663c4fb018a31b58db94f0bf31bdb659ab76ea2aa852cd95e5389c60a0b09",
+        "net/tailscale/Makefile": "7c3cd57b98ed91e44281866f13ee4cdf62d211336423c098f47e81a0a3cb4969",
+        "net/tailscale/files/tailscale.init": "b1c33f3888e285a28314d4cac8b94bfe5479b02ef8597868415c22be2443a162",
+        "net/vsftpd/files/vsftpd.init": "a4528f1b35945e69fa1bea0ddf222ba22fd074f5ed31b927ace706108e9c49b8"
+      },
+      "overlays": {
+        "utils/hwdata/Makefile": {
+          "sha256": "500f0adf33a3a0d9d08269b23b21fb0737f2f0d33ea8e5da9f4c0bbdcfabbe8e",
+          "mode": 436
+        }
+      },
+      "patch": "build-support/feed-patches/packages.patch",
+      "patch_sha256": "82f5f699f3f5a9637b167fa4eb9f5360eb50ee3df2bc808a678897bfb105873c"
+    },
+    "luci": {
+      "url": "https://github.com/coolsnowwolf/luci.git",
+      "commit": "24268e57f3a334f7e8206efaceb418dee98e61cc",
+      "modified_files": {},
+      "overlays": {
+        "modules/luci-mod-network/Makefile": {
+          "sha256": "6655bfdd158af34233396a24fac0a3f671e543553f8c14b377ac2948932d09d6",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/tools/dnsrecordhandlers.js": {
+          "sha256": "76dc238a2bb84b9d3b184f05ad6b58ecfec7e8250e4fe95d6735869cfc92476e",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js": {
+          "sha256": "d81da1db8b9e462528d17b7e5f97bf2182ab6fbfa8d5e88142217e04e8473522",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js": {
+          "sha256": "33eed4b73914caa5ccff6d764501a9e6185264641cf4cc5ebd717b6a870fb1c7",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/view/network/diagnostics.js": {
+          "sha256": "15455ac4bdaa74bce8c7d23b6b76f98155a3f2bebc1fe408b7077f23aa877e71",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/view/network/dns.js": {
+          "sha256": "f0d908c7f074fe4c56e1a86a6c080fa4c2a429da86e7b7be6f486196e37ebaf2",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js": {
+          "sha256": "2a0f18a2260e583d0dbe2a6aa24bd0cdda9064a03e701a7afc45da07478593b1",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/view/network/routes.js": {
+          "sha256": "8756f0336dced2d48c67b086102614c3bd0826c3205c565944eb1d825dbbae1e",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/view/network/switch.js": {
+          "sha256": "564de89008e8bbfa525df56d90f64a81b24ca757f537d68f63c3afe46afe3c9a",
+          "mode": 436
+        },
+        "modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js": {
+          "sha256": "9178fd2ea9430202fd0e7a30687fbf2f889b05ad092106a3e5201c9c94fd2bba",
+          "mode": 436
+        },
+        "modules/luci-mod-network/root/etc/uci-defaults/50_luci-mod-admin-full": {
+          "sha256": "7f331ebd9f2a9f5fa0bdc799ee7058d0c627df35fa02e6a6691ab18064834783",
+          "mode": 509
+        },
+        "modules/luci-mod-network/root/usr/libexec/luci-peeraddr": {
+          "sha256": "a1a26b4cb688e2111ac0d3e9e504e509436582858165f41cf72a974db6f726df",
+          "mode": 509
+        },
+        "modules/luci-mod-network/root/usr/share/luci/menu.d/luci-mod-network.json": {
+          "sha256": "8a21b253587d246218c1614d576d4001c451b69b63c920cdb3e0663e3aeb77f4",
+          "mode": 436
+        },
+        "modules/luci-mod-network/root/usr/share/rpcd/acl.d/luci-mod-network.json": {
+          "sha256": "4c0dd2e442fc2f98c5b8dd9a7f171b18db3b76d3520e2acc92c1519c7705bbdf",
+          "mode": 436
+        },
+        "modules/luci-mod-network/root/usr/share/ucitrack/luci-mod-network-dnsmasq.json": {
+          "sha256": "1348c28806be47f96caf5818930af9d8ffe38ffab830a9b81254df807c2a95e0",
+          "mode": 436
+        },
+        "modules/luci-mod-network/root/usr/share/ucitrack/luci-mod-network-interfaces.json": {
+          "sha256": "9ba829cc03f0b4165fef4cea2b46eddd3c0a6f8d1b249676184a5896c2a465bb",
+          "mode": 436
+        },
+        "modules/luci-mod-network/root/usr/share/ucitrack/luci-mod-network-odhcpd.json": {
+          "sha256": "7a4a38ddce5f308760b284aac772f73b1dcac3d71835c3608a1b5473d59145ef",
+          "mode": 436
+        },
+        "modules/luci-mod-network/root/usr/share/ucitrack/luci-mod-network-wireless.json": {
+          "sha256": "69404e8c9df9baa5966b25b72edaf30d193b52c2863f56d0d8ff974c6a223e19",
+          "mode": 436
+        },
+        "applications/luci-app-turboacc/Makefile": {
+          "sha256": "76e76af6a1556867e823012733b5c91d3f49b17611c0035cdc6e172e2837cd1c",
+          "mode": 436
+        },
+        "applications/luci-app-turboacc/htdocs/luci-static/resources/view/turboacc.js": {
+          "sha256": "9a2edb5d8f6b62847f326a9104142c3fb714b4014b16f6f4a49222458d11aca1",
+          "mode": 436
+        },
+        "applications/luci-app-turboacc/po/templates/turboacc.pot": {
+          "sha256": "dc66706c6047ee269741e3c9e402fe506130bfc26b08baeccaade713bb0b1bb1",
+          "mode": 436
+        },
+        "applications/luci-app-turboacc/po/zh_Hans/turboacc.po": {
+          "sha256": "3f7080d20cd5b713fd0a96d663cc7b95f27b31310a19863a46d818970df51b67",
+          "mode": 436
+        },
+        "applications/luci-app-turboacc/root/etc/config/turboacc": {
+          "sha256": "943fae8b912f4f3ce50d88ad5c91a1fc1acdf5ac6a796e44551a1d3c4d05ca44",
+          "mode": 436
+        },
+        "applications/luci-app-turboacc/root/etc/init.d/turboacc": {
+          "sha256": "55dd30000896a53c4834069191315191b11333df91d111a3e5b679f859fc27db",
+          "mode": 509
+        },
+        "applications/luci-app-turboacc/root/etc/uci-defaults/turboacc": {
+          "sha256": "680fd1ff6a63135b3ee15b9732c94c5067e631615e6b915f7c5276a4da7a5712",
+          "mode": 436
+        },
+        "applications/luci-app-turboacc/root/usr/libexec/rpcd/luci.turboacc": {
+          "sha256": "f6ae6e57c9dd81c69ade5dc1e45d854456c5937d64cdc672f0b5654eff860cc7",
+          "mode": 509
+        },
+        "applications/luci-app-turboacc/root/usr/share/luci/menu.d/luci-app-turboacc.json": {
+          "sha256": "04b2a7712f59057094f02499f00f53dd8da26c9bfbe36685570ea073fe0fcb6c",
+          "mode": 436
+        },
+        "applications/luci-app-turboacc/root/usr/share/rpcd/acl.d/luci-app-turboacc.json": {
+          "sha256": "693abb7ee312f5d9bebcab4d57eec9064129c38da1f157dc3c9c785923b6fc0d",
+          "mode": 436
+        },
+        "applications/luci-app-msd_lite/Makefile": {
+          "sha256": "4c6aa07a888e0ad4302d2498bad8fe4b71c11ead6b3168e83cc4f89dc950e98f",
+          "mode": 436
+        },
+        "applications/luci-app-msd_lite/htdocs/luci-static/resources/view/msd_lite.js": {
+          "sha256": "9b837c319e0e2492b6e5f44c6bc158cd6666ca53c319f9da45c6b64d2ce6dd71",
+          "mode": 436
+        },
+        "applications/luci-app-msd_lite/po/templates/msd_lite.pot": {
+          "sha256": "c6ee797a9135a3c7c8d7fbcbb47aad371cf2ecc7a75454d5c1ff63946ac6bbd4",
+          "mode": 436
+        },
+        "applications/luci-app-msd_lite/po/zh_Hans/msd_lite.po": {
+          "sha256": "745a8916a10c7961499d6a9ff67b7ac26f320e3da3edd50b901ea65d4463e75f",
+          "mode": 436
+        },
+        "applications/luci-app-msd_lite/root/usr/share/luci/menu.d/luci-app-msd_lite.json": {
+          "sha256": "3b41dc8026dd9ada7ee1b63abe8cc053615e2291cfd7c3f0c748091eed69f538",
+          "mode": 436
+        },
+        "applications/luci-app-msd_lite/root/usr/share/rpcd/acl.d/luci-app-msd_lite.json": {
+          "sha256": "e5cc585af2c8faba589eea65df92d5ef4a5bb89dfc0ac7456ecf0eb768568ffe",
+          "mode": 436
+        }
+      }
+    },
+    "routing": {
+      "url": "https://github.com/coolsnowwolf/routing.git",
+      "commit": "2d0f967bd6bd95d4c0d3c330e4713e79d75b4c54",
+      "modified_files": {},
+      "overlays": {}
+    },
+    "telephony": {
+      "url": "https://github.com/coolsnowwolf/telephony.git",
+      "commit": "d3bcb153813b1ff34b3dd0f1bf0dc913984f2921",
+      "modified_files": {},
+      "overlays": {}
+    },
+    "helloworld": {
+      "url": "https://github.com/fw876/helloworld.git",
+      "commit": "c9525e69126d38eb9f117f2448a58678aa4eec7c",
+      "modified_files": {
+        "mihomo/Makefile": "3d711fade1150c20f558fd2d48fcd73928eda167fdd45b5433c64af6738435b7",
+        "mihomo/patches/101-dashboard-header-auth.patch": "15cb964ec48905a0139501d99b0f00db4ebaf40789301846d9c38b7313da9bff"
+      },
+      "overlays": {},
+      "patch": "build-support/feed-patches/helloworld.patch",
+      "patch_sha256": "66c4f667dc7e7738d6a247bf8b61fec252e1f439f617aed5ea09592e7d95ad0f"
+    },
+    "istore": {
+      "url": "https://github.com/linkease/istore",
+      "commit": "a97ace34f2da358a015b094d326bba2697697f2e",
+      "modified_files": {},
+      "overlays": {}
+    }
+  },
+  "compatibility_sources": [
+    {
+      "feed": "luci",
+      "paths": [
+        "modules/luci-mod-network",
+        "applications/luci-app-turboacc",
+        "applications/luci-app-msd_lite"
+      ],
+      "source_commit": "c80fbeccffd148e269e2ca807a41da645a832b6d"
+    },
+    {
+      "feed": "packages",
+      "paths": [
+        "utils/hwdata"
+      ],
+      "source_commit": "0ede3e2278aac10f391ab58e6ba9d8b5577cf9d0"
+    }
+  ]
+}

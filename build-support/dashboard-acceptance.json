@@ -1,0 +1,136 @@
+{
+  "handoff_date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "packages": {
+    "luci-app-dashboard-hub": "2026.10.25-5",
+    "mihomo": "1.19.33-3"
+  },
+  "acceptance": {
+    "panels": [
+      {
+        "name": "MetaCubeXD",
+        "revision": "28a9589f6239bbafc24e87bbf5e5b4997fe42e59",
+        "baseline": {
+          "target": "browser-loopback:9090",
+          "http_status": null,
+          "result": "connection failed"
+        },
+        "fixed": {
+          "target": "test-router:19090",
+          "proxies_http_status": 200,
+          "rules_http_status": 200,
+          "rule_count": 2,
+          "rule_types": [
+            "Domain",
+            "Match"
+          ],
+          "mode": "rule",
+          "selected_strategy": "DIRECT",
+          "missing_key_http_status": 401,
+          "wrong_key_http_status": 401
+        }
+      },
+      {
+        "name": "Zashboard",
+        "revision": "v3.29.1",
+        "baseline": {
+          "target": "browser-loopback:9090",
+          "http_status": null,
+          "result": "connection failed"
+        },
+        "fixed": {
+          "target": "test-router:19090",
+          "proxies_http_status": 200,
+          "rules_http_status": 200,
+          "rule_count": 2,
+          "rule_types": [
+            "Domain",
+            "Match"
+          ],
+          "mode": "rule",
+          "selected_strategy": "DIRECT",
+          "missing_key_http_status": 401,
+          "wrong_key_http_status": 401
+        }
+      },
+      {
+        "name": "Yacd-meta",
+        "revision": "4a759007e8887da47d599f88274faa9810feadcc",
+        "baseline": {
+          "target": "browser-loopback:9090",
+          "http_status": null,
+          "result": "connection failed"
+        },
+        "fixed": {
+          "target": "test-router:19090",
+          "proxies_http_status": 200,
+          "rules_http_status": 200,
+          "rule_count": 2,
+          "rule_types": [
+            "Domain",
+            "Match"
+          ],
+          "mode": "rule",
+          "selected_strategy": "DIRECT",
+          "missing_key_http_status": 401,
+          "wrong_key_http_status": 401
+        }
+      },
+      {
+        "name": "Razord-meta",
+        "revision": "197d540ef7c0a4842b812e2af86d1c2d76233be3",
+        "baseline": {
+          "target": "browser-loopback:9090",
+          "http_status": null,
+          "result": "connection failed"
+        },
+        "fixed": {
+          "target": "test-router:19090",
+          "proxies_http_status": 200,
+          "rules_http_status": 200,
+          "rule_count": 2,
+          "rule_types": [
+            "Domain",
+            "Match"
+          ],
+          "mode": "rule",
+          "selected_strategy": "DIRECT",
+          "missing_key_http_status": 401,
+          "wrong_key_http_status": 401
+        }
+      }
+    ],
+    "address_regression_cases": 8,
+    "inactive_nikki_static_link_cases": 4,
+    "selected_strategy_before_and_after": "DIRECT",
+    "http_auth_missing_wrong_correct": [
+      401,
+      401,
+      200
+    ],
+    "websocket_auth_missing_wrong_correct": [
+      false,
+      false,
+      true
+    ],
+    "fresh_browser_context_per_panel": true,
+    "backend_or_secret_entered_manually": false,
+    "credential_query_parameters_observed": false,
+    "external_updater_response_sha256": "a73146d2ad2bf940764a46d1d8f030356e23d4d42b73e08bfd400677f768f306",
+    "test_target_note": "test-router is the isolated QEMU guest reached through local port mappings; LuCI and core map to the same guest.",
+    "external_dependency_note": "Only exact public GitHub updater URLs used recorded responses. Core API requests were served by the actual packaged Mihomo binary."
+  },
+  "not_tested": [
+    "Physical router deployment and real-secret API authentication",
+    "Full Nikki service provisioning/startup; the image test launched its packaged core with a synthetic configuration",
+    "Live domain and IPv6 browser connections; only their URL generation was regression tested",
+    "Full nginx browser flow with Nikki disabled; all four static entry links were regression tested"
+  ],
+  "source_commits": {
+    "base_commit": "74a59a5826862feacff9b9e9c93d28aec31aefd8",
+    "build_commit": "71659bfe4f19f25209e4c933e55510e027e3389f",
+    "test_fixture_commit": "fcb19b8828a8b4bd1d5db38fd7031d00d38b312a",
+    "core_feed_commit": "32fe4846f52f1fad220fc4beea352752da398590"
+  },
+  "note": "Historical isolated acceptance on 2026-12-02; publication changes do not claim a new full-image or live-router test."
+}

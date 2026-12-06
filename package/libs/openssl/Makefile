@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=openssl
 PKG_VERSION:=3.6.4
-PKG_RELEASE:=1
+PKG_RELEASE:=101
 PKG_USE_MIPS16:=0
 PKG_BUILD_FLAGS:=gc-sections no-lto
 
@@ -74,6 +74,7 @@ define Package/openssl/Default
   URL:=https://www.openssl.org/
   SECTION:=libs
   CATEGORY:=Libraries
+  VERSION:=9999.$(PKG_VERSION)-$(PKG_RELEASE)
 endef
 
 define Package/libopenssl/config

@@ -1,0 +1,67 @@
+diff --git a/mihomo/Makefile b/mihomo/Makefile
+index 07ceb4e..2da703d 100644
+--- a/mihomo/Makefile
++++ b/mihomo/Makefile
+@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=mihomo
+ PKG_VERSION:=1.19.33
+-PKG_RELEASE:=1
++PKG_RELEASE:=3
+ 
+ PKG_SOURCE_PROTO:=git
+ PKG_SOURCE_URL:=https://github.com/MetaCubeX/mihomo.git
+diff --git a/mihomo/patches/101-dashboard-header-auth.patch b/mihomo/patches/101-dashboard-header-auth.patch
+new file mode 100644
+index 0000000..25e7edd
+--- /dev/null
++++ b/mihomo/patches/101-dashboard-header-auth.patch
+@@ -0,0 +1,48 @@
++--- a/hub/route/server.go
+++++ b/hub/route/server.go
++@@ -4,6 +4,7 @@
++ 	"bytes"
++ 	"context"
++ 	"crypto/subtle"
+++	"encoding/base64"
++ 	"encoding/json"
++ 	"net"
++ 	"os"
++@@ -336,6 +337,25 @@
++ func authentication(secret string) func(http.Handler) http.Handler {
++ 	return func(next http.Handler) http.Handler {
++ 		fn := func(w http.ResponseWriter, r *http.Request) {
+++			// Browser dashboards can carry the token in a header instead of a logged URL.
+++			if r.Header.Get("Upgrade") == "websocket" {
+++				for _, protocol := range strings.Split(r.Header.Get("Sec-WebSocket-Protocol"), ",") {
+++					encoded, found := strings.CutPrefix(strings.TrimSpace(protocol), "mihomo.auth.")
+++					if !found {
+++						continue
+++					}
+++					token, err := base64.RawURLEncoding.DecodeString(encoded)
+++					if err != nil || !safeEqual(string(token), secret) {
+++						render.Status(r, http.StatusUnauthorized)
+++						render.JSON(w, r, ErrUnauthorized)
+++						return
+++					}
+++					w.Header().Set("Sec-WebSocket-Protocol", strings.TrimSpace(protocol))
+++					next.ServeHTTP(w, r)
+++					return
+++				}
+++			}
+++
++ 			// Browser websocket not support custom header
++ 			if r.Header.Get("Upgrade") == "websocket" && r.URL.Query().Get("token") != "" {
++ 				token := r.URL.Query().Get("token")
++--- a/hub/route/common.go
+++++ b/hub/route/common.go
++@@ -121,6 +121,9 @@
++ 	header.Set("Upgrade", "websocket")
++ 	header.Set("Connection", "Upgrade")
++ 	header.Set("Sec-WebSocket-Accept", N.GetWebSocketSecAccept(nonce))
+++	if protocol := w.Header().Get("Sec-WebSocket-Protocol"); protocol != "" {
+++		header.Set("Sec-WebSocket-Protocol", protocol)
+++	}
++ 	header.Write(rw.Writer)
++ 	rw.Writer.WriteString("\r\n")
++ 	err = rw.Writer.Flush()

@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=fstools
 SR1010_SHARED_OVERLAY:=$(if $(and $(filter y,$(CONFIG_TARGET_zte_zx279133)),\
 	$(filter y,$(CONFIG_TARGET_zte_zx279133_DEVICE_zte_zxslc-sr1010))),y)
-PKG_RELEASE:=$(if $(SR1010_SHARED_OVERLAY),2,1)
+PKG_RELEASE:=$(if $(SR1010_SHARED_OVERLAY),102,101)
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL=$(PROJECT_GIT)/project/fstools.git
@@ -53,6 +53,7 @@ define Package/fstools
   DEPENDS:=+ubox +NAND_SUPPORT:ubi-utils
   TITLE:=OpenWrt filesystem tools
   MENU:=1
+  VERSION:=9999.$(PKG_VERSION)-$(PKG_RELEASE)
 endef
 
 define Package/fstools/config
@@ -95,6 +96,7 @@ define Package/block-mount
   CATEGORY:=Base system
   TITLE:=Block device mounting and checking
   DEPENDS:=+ubox +libubox +libuci +libblobmsg-json +libjson-c
+  VERSION:=9999.$(PKG_VERSION)-$(PKG_RELEASE)
 endef
 
 define Package/blockd
@@ -102,6 +104,7 @@ define Package/blockd
   CATEGORY:=Base system
   TITLE:=Block device automounting
   DEPENDS:=+block-mount +fstools +libubus +kmod-fs-autofs4 +libblobmsg-json +libjson-c
+  VERSION:=9999.$(PKG_VERSION)-$(PKG_RELEASE)
 endef
 
 define Package/fstools/install

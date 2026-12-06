@@ -1,0 +1,8 @@
+--- a/Makefile
++++ b/Makefile
+@@ -806,3 +806,5 @@
+ 	rm -fr MOK.der MOK.priv
+ endif
+ 
++# Linux 6.18 Kbuild no longer consumes EXTRA_CFLAGS.
++ccflags-y += $(EXTRA_CFLAGS)
