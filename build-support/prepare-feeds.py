@@ -62,6 +62,7 @@ def main():
         install_packages(top)
     if args.action in ('install', 'check'):
         verify_mihomo_owner(top)
+        verify_compatibility_owners(top)
         print('Locked feeds verified; Mihomo is installed from patched helloworld.')
     else:
         print('Locked feeds prepared; run install before checking the package owner.')
@@ -87,6 +88,8 @@ def verify_sources(top, lock):
 
 
 def install_packages(top):
+    # apply adds package recipes after the initial feed indexes were generated.
+    subprocess.run(['./scripts/feeds', 'update', '-i', '-a'], cwd=top, check=True)
     subprocess.run(['./scripts/feeds', 'install', '-a'], cwd=top, check=True)
     expected = top / 'package/feeds/helloworld/mihomo'
     links = list((top / 'package/feeds').glob('*/mihomo'))
@@ -103,6 +106,21 @@ def verify_mihomo_owner(top):
     if links != [expected] or expected.resolve() != top / 'feeds/helloworld/mihomo':
         raise RuntimeError('Mihomo must use patched helloworld; run prepare-feeds.py install. '
                            'Installed links: ' + repr([str(path.relative_to(top)) for path in links]))
+
+
+def verify_compatibility_owners(top):
+    sources = {
+        'luci-app-msd_lite': ('luci', 'applications/luci-app-msd_lite'),
+        'luci-app-turboacc': ('luci', 'applications/luci-app-turboacc'),
+        'luci-mod-network': ('luci', 'modules/luci-mod-network'),
+        'hwdata': ('packages', 'utils/hwdata'),
+    }
+    for package, (feed, source) in sources.items():
+        expected = top / 'package/feeds' / feed / package
+        links = list((top / 'package/feeds').glob('*/' + package))
+        if links != [expected] or expected.resolve() != top / 'feeds' / feed / source:
+            raise RuntimeError(package + ': prepared compatibility source is not installed; '
+                               'run prepare-feeds.py install')
 
 
 def git(repo, *args):

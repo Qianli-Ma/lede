@@ -1,0 +1,40 @@
+{
+  "verification_date": "2026-12-07",
+  "base_commit": "e5db2152ed98f1aee741892e2144baab3c291248",
+  "regressions": {
+    "ordinary_clone_does_not_contain_old_pin": "reproduced against packages on GitHub; unable to read tree ace4b4f71f7bdfc890c09d3169daedc2bebd1fa4",
+    "local_real_git_native_cli": "old script failed for both src-git and src-git-full; fixed script passed with exact SHA and history depth assertions",
+    "stale_pristine_feed_indexes": "old installation dropped 8 enabled configuration options despite source hashes passing; refreshed-index installation restored exact validated configuration",
+    "missing_compatibility_owner": "new check rejected absent luci-mod-network link with exit 1"
+  },
+  "after": {
+    "real_github_fixed_feed_commits": {
+      "packages": "ace4b4f71f7bdfc890c09d3169daedc2bebd1fa4",
+      "luci": "24268e57f3a334f7e8206efaceb418dee98e61cc",
+      "routing": "2d0f967bd6bd95d4c0d3c330e4713e79d75b4c54",
+      "telephony": "d3bcb153813b1ff34b3dd0f1bf0dc913984f2921",
+      "helloworld": "c9525e69126d38eb9f117f2448a58678aa4eec7c",
+      "istore": "a97ace34f2da358a015b094d326bba2697697f2e"
+    },
+    "cold_fetch_native_update": "passed from empty feeds",
+    "source_apply_native_install_check_defconfig": "passed",
+    "configuration_delta_vs_validated_master": {},
+    "source_file_hashes": {
+      "scripts/feeds": "9e709721652a090224b3916968e86d4ef56a1ae115152ed426352a68f38fdbd6",
+      "build-support/prepare-feeds.py": "45d3eb1539dc150c3daec1dfe5f3f8675e0e5965c47b78720c1229e37b37e6a8",
+      "build-support/tests/feeds-pinned.py": "f9abe8ebee620351e7100ad2c3b5bc3749e8eec55e4b625f4d324e8a6f7e010a"
+    },
+    "assigned_configuration_options": 1555,
+    "enabled_y_m_options": 1429,
+    "selected_package_options": 705
+  },
+  "not_run": [
+    "New whole-firmware compilation; only feed-fetch and package-index preparation changed; prior Linux 6.18.62 image build receipt retained",
+    "New full browser or hardware tests",
+    "GitHub Actions execution"
+  ],
+  "scope": {
+    "online_routers_changed": false,
+    "private_inputs_published": false
+  }
+}

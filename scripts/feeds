@@ -154,10 +154,12 @@ my %update_method = (
 		'init'		=> "true '%s' && mkdir '%s'",
 		'update'	=> "",
 		'revision'	=> "echo -n 'dummy'"},
+	# A pinned commit can be absent from the server's advertised refs.
+	# Fetch the requested object explicitly instead of relying on clone.
 	'src-git' => {
 		'init'          => "git clone --depth 1 '%s' '%s'",
 		'init_branch'   => "git clone --depth 1 --branch '%s' '%s' '%s'",
-		'init_commit'   => "git clone '%s' '%s' && cd '%s' && git checkout -b '%s' '%s' && cd -",
+		'init_commit'   => "git init '%s' && cd '%s' && git remote add origin '%s' && git fetch --depth 1 origin '%s' && git checkout -b '%s' FETCH_HEAD && cd -",
 		'update'	=> "git pull --ff-only",
 		'update_force'	=> "git pull --ff-only || (git reset --hard HEAD; git pull --ff-only; exit 1)",
 		'post_update'	=> "git submodule update --init --recursive",
@@ -166,7 +168,7 @@ my %update_method = (
 	'src-git-full' => {
 		'init'          => "git clone '%s' '%s'",
 		'init_branch'   => "git clone --branch '%s' '%s' '%s'",
-		'init_commit'   => "git clone '%s' '%s' && cd '%s' && git checkout -b '%s' '%s' && cd -",
+		'init_commit'   => "git init '%s' && cd '%s' && git remote add origin '%s' && git fetch origin '%s' && git checkout -b '%s' FETCH_HEAD && cd -",
 		'update'	=> "git pull --ff-only",
 		'update_force'	=> "git pull --ff-only || (git reset --hard HEAD; git pull --ff-only; exit 1)",
 		'post_update'	=> "git submodule update --init --recursive",
@@ -213,7 +215,7 @@ sub update_feed_via($$$$$) {
 		if ($m->{'init_branch'} and $branch) {
 			system(sprintf($m->{'init_branch'}, $branch, $base_branch, $safepath)) == 0 or return 1;
 		} elsif ($m->{'init_commit'} and $commit) {
-			system(sprintf($m->{'init_commit'}, $base_commit, $safepath, $safepath, $commit, $commit)) == 0 or return 1;
+			system(sprintf($m->{'init_commit'}, $safepath, $safepath, $base_commit, $commit, $commit)) == 0 or return 1;
 		} else {
 			system(sprintf($m->{'init'}, $src, $safepath)) == 0 or return 1;
 		}

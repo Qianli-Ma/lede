@@ -213,3 +213,28 @@ A new merge-tree check against upstream 4d966b61c finds only the maintained
 OpenSSL Makefile conflict. That upstream revision was not merged. Full browser,
 Actions and physical-device tests were not repeated. The receipt is a
 documentation-only addition after the tested source commit.
+
+
+## Cold feed checkout and indexing
+
+Fixed revisions are fetched by their exact commit, including revisions that
+are no longer advertised by upstream branches. Native src-git fetches one
+commit; src-git-full retains the requested commit's history. Existing
+branch-based feeds keep their normal behavior.
+
+The install action regenerates native feed indexes after patches and
+compatibility recipes are applied. It verifies the four compatibility recipe
+owners as well as the Mihomo owner, so a pristine-feed index cannot silently
+drop the selected LuCI or hardware-data packages.
+
+[Cold-feed validation](cold-feed-validation-20261207.json) records six real
+GitHub checkouts and exact configuration equality with the previously built
+master integration. Run the local Git regression without network access:
+
+```sh
+python3 build-support/tests/feeds-pinned.py
+```
+
+The fixture uses the actual native CLI and a local Git server exposing a fixed
+commit outside its advertised branches. It checks both shallow and full-history
+behavior. The original script fails this fixture.
