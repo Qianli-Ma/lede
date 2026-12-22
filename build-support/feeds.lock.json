@@ -11,7 +11,7 @@
         "net/adguardhome/files/adguardhome.init": "b43a49e2952370b4a3d0654c18373b268a05b1794a9bf4e20ec8de5732bd808d",
         "net/nikki/Makefile": "d0626769965f1b5e1e32dfbe5d9161e1baf3634e4bb0801a67cacd4b230c0f2c",
         "net/nikki/files/ucode/include.uc": "62f663c4fb018a31b58db94f0bf31bdb659ab76ea2aa852cd95e5389c60a0b09",
-        "net/tailscale/Makefile": "7c3cd57b98ed91e44281866f13ee4cdf62d211336423c098f47e81a0a3cb4969",
+        "net/tailscale/Makefile": "eb56ef7c4e86e1ee45bfb772a3ff2fe16b28fff8c077d9fcb1d80702b1532d5c",
         "net/tailscale/files/tailscale.init": "b1c33f3888e285a28314d4cac8b94bfe5479b02ef8597868415c22be2443a162",
         "net/vsftpd/files/vsftpd.init": "a4528f1b35945e69fa1bea0ddf222ba22fd074f5ed31b927ace706108e9c49b8"
       },
@@ -22,7 +22,7 @@
         }
       },
       "patch": "build-support/feed-patches/packages.patch",
-      "patch_sha256": "82f5f699f3f5a9637b167fa4eb9f5360eb50ee3df2bc808a678897bfb105873c"
+      "patch_sha256": "64c8edf87b6d73a5a1b71ff01771d41f645622e5bd22fd142fc565d022eee4c9"
     },
     "luci": {
       "url": "https://github.com/coolsnowwolf/luci.git",

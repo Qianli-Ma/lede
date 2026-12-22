@@ -135,7 +135,7 @@ index 33999f1..f242076 100644
  
  export function get_users() {
 diff --git a/net/tailscale/Makefile b/net/tailscale/Makefile
-index 23ec7a7..3f2df1e 100644
+index 23ec7a7..3968f68 100644
 --- a/net/tailscale/Makefile
 +++ b/net/tailscale/Makefile
 @@ -8,12 +8,12 @@
@@ -143,13 +143,13 @@ index 23ec7a7..3f2df1e 100644
  
  PKG_NAME:=tailscale
 -PKG_VERSION:=1.84.2
-+PKG_VERSION:=1.104.7
++PKG_VERSION:=1.106.6
  PKG_RELEASE:=1
  
  PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
  PKG_SOURCE_URL:=https://codeload.github.com/tailscale/tailscale/tar.gz/v$(PKG_VERSION)?
 -PKG_HASH:=32673e5552e1176f1028a6a90a4c892d2475c92d1e952ca16156dc523d14d914
-+PKG_HASH:=fa1c922b33d0f6db6b073800d7a62fa84081323d247b21547c63a98ed7ecac14
++PKG_HASH:=cf9175a76c7167d0bd11d95b084cd896925ed04c48536df7031004345362e18d
  
  PKG_MAINTAINER:=Zephyr Lykos <self@mochaa.ws>, \
  		Sandro Jäckel <sandro.jaeckel@gmail.com>
